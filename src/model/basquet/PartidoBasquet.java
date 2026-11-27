@@ -1,8 +1,11 @@
 package model.basquet;
 
 import model.Equipo;
+import java.io.Serializable;
 
-public class PartidoBasquet {
+public class PartidoBasquet implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private Equipo equipoA;
     private Equipo equipoB;
     private int puntosA;

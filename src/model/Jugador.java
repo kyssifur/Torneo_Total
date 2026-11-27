@@ -1,5 +1,9 @@
 package model;
-public class Jugador {
+
+import java.io.Serializable;
+
+public class Jugador implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private final String nombre;
     private String id;
@@ -62,6 +66,7 @@ public class Jugador {
         return fuerza;
     }
 
+    @Override
     public String toString() {
         return nombre + " (#" + numeroCamiseta + ", " + posicion + ")";
     }

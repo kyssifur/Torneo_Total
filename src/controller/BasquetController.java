@@ -2,6 +2,7 @@ package controller;
 
 import model.*;
 import model.basquet.*;
+import java.io.*;
 import java.util.ArrayList;
 
 public class BasquetController {
@@ -45,5 +46,30 @@ public class BasquetController {
     
     public TorneoBasquet getTorneo() {
         return torneo;
+    }
+
+    public String guardarDatosLocales(String rutaArchivo) {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(rutaArchivo))) {
+            oos.writeObject(this.torneo);
+            oos.writeObject(this.bolsaJugadoresGlobal);
+            return "✔ Datos del torneo y jugadores guardados localmente con éxito.";
+        } catch (IOException e) {
+            return "❌ Error al guardar datos: " + e.getMessage();
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public String cargarDatosLocales(String rutaArchivo) {
+        File archivo = new File(rutaArchivo);
+        if (!archivo.exists()) {
+            return "⚠ No se encontró ningún archivo guardado previamente.";
+        }
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(archivo))) {
+            this.torneo = (TorneoBasquet) ois.readObject();
+            this.bolsaJugadoresGlobal = (ArrayList<Jugador>) ois.readObject();
+            return "✔ Datos cargados correctamente desde el almacenamiento local.";
+        } catch (IOException | ClassNotFoundException e) {
+            return "❌ Error al cargar datos: " + e.getMessage();
+        }
     }
 }

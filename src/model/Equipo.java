@@ -1,15 +1,18 @@
 package model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 /**
- * Equipo generico, compartido por todos los deportes.
- * Mantiene la API que ya usaban basquet y voley: Equipo(nombre, ranking, nivelFuerza),
- * getFuerza(), getRanking(), getNombre() y addJugador().
- * Las reglas propias de un deporte (por ejemplo camisetas repetidas en futbol)
- * van en una subclase, no aqui.
- */
-public class Equipo {
+Equipo generico, compartido por todos los deportes.
+Mantiene la API que ya usaban basquet y voley: Equipo(nombre, ranking, nivelFuerza),
+getFuerza(), getRanking(), getNombre() y addJugador().
+Las reglas propias de un deporte (por ejemplo camisetas repetidas en futbol)
+van en una subclase, no aqui.
+*/
+
+public class Equipo implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private final String nombre;
     private final int ranking;
@@ -36,7 +39,6 @@ public class Equipo {
         jugadores.add(jugador);
     }
 
-    /** Devuelve una copia para proteger la lista interna (encapsulamiento). */
     public ArrayList<Jugador> getJugadores() {
         return new ArrayList<>(jugadores);
     }
@@ -53,7 +55,6 @@ public class Equipo {
         return nombre;
     }
 
-    /** Util para la GUI: un JComboBox o JList muestran el nombre del equipo. */
     @Override
     public String toString() {
         return nombre;

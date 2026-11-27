@@ -1,9 +1,12 @@
 package model.basquet;
 
 import model.*;
+import java.io.Serializable;
 import java.util.*;
 
-public class TorneoBasquet extends TorneosEquipos {
+public class TorneoBasquet extends TorneosEquipos implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String nombre;
     private ArrayList<Equipo> equipos;
     private ArrayList<Object> grupos;
@@ -38,7 +41,7 @@ public class TorneoBasquet extends TorneosEquipos {
     public String crearLlaves() {
         this.llaves.clear();
         if (equipos.size() < 2) {
-            return "⚠ Se necesitan al menos 2 equipos inscritos para generar los enfrentamientos.\n";
+            return "- Se necesitan al menos 2 equipos inscritos para generar los enfrentamientos.\n";
         }
         
         ArrayList<Equipo> mezcla = new ArrayList<>(equipos);
