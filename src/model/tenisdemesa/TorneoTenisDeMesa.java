@@ -3,32 +3,29 @@ package model.tenisdemesa;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 
 /**
- * Torneo de Tenis de Mesa: fase de grupos (todos contra todos) + llaves de eliminación directa.
+ * Torneo de Tenis de Mesa: fase de grupos (todos contra todos) + cuadro de eliminación directa.
  * UML: nombre, jugadores, grupos, llaves; registrarJugador(), crearGrupo(), crearLlaves().
  * Composición con Ranking y PartidoTT; agregación con JugadorTT.
  */
 public class TorneoTenisDeMesa {
     public static final int MIN_JUGADORES = 4;
     public static final int TAMANO_GRUPO = 4;
+    public static final int CLASIFICAN_POR_GRUPO = 2;
 
     private String nombre;
     private ArrayList<JugadorTT> jugadores;
     private ArrayList<ArrayList<JugadorTT>> grupos;
-    private ArrayList<PartidoTT> llaves;          // todos los partidos de eliminación directa
-    private ArrayList<PartidoTT> partidosGrupo;   // partidos de la fase de grupos
+    private ArrayList<PartidoTT> partidosGrupo;
+    private CuadroEliminatorio cuadro;
     private Ranking ranking;
-
-    private int inicioRondaActual = 0;            // índice en 'llaves' donde empieza la ronda en curso
-    private ArrayList<JugadorTT> pasanPorBye = new ArrayList<>();
-    private JugadorTT campeon;
 
     public TorneoTenisDeMesa(String nombre) {
         this.nombre = nombre;
         this.jugadores = new ArrayList<>();
         this.grupos = new ArrayList<>();
-        this.llaves = new ArrayList<>();
         this.partidosGrupo = new ArrayList<>();
         this.ranking = new Ranking();
     }
@@ -60,7 +57,6 @@ public class TorneoTenisDeMesa {
 
         for (int g = 0; g < numGrupos; g++) grupos.add(new ArrayList<>());
 
-        // reparto en serpiente: 0,1,2 | 2,1,0 | 0,1,2 ...
         for (int i = 0; i < porFuerza.size(); i++) {
             int vuelta = i / numGrupos;
             int pos = i % numGrupos;
@@ -78,83 +74,41 @@ public class TorneoTenisDeMesa {
     }
 
     // ------------------------------------------------------------------ llaves
-    /** Clasifica 2 por grupo y arma la primera ronda de eliminación directa. */
     public void crearLlaves() {
+        crearLlaves(new Random());
+    }
+
+    public void crearLlaves(Random azar) {
         if (grupos.isEmpty()) {
             throw new IllegalStateException("Primero debe crear los grupos.");
         }
-        if (!llaves.isEmpty()) {
+        if (cuadro != null) {
             throw new IllegalStateException("Las llaves ya fueron creadas.");
         }
-        for (PartidoTT p : partidosGrupo) {
-            if (!p.estaJugado()) {
-                throw new IllegalStateException("Aún hay partidos de grupo pendientes.");
-            }
+        if (!partidosPendientesGrupo().isEmpty()) {
+            throw new IllegalStateException("Aún hay partidos de grupo pendientes.");
         }
-
-        ArrayList<JugadorTT> primeros = new ArrayList<>();
-        ArrayList<JugadorTT> segundos = new ArrayList<>();
-        for (ArrayList<JugadorTT> grupo : grupos) {
-            List<JugadorTT> tabla = tablaGrupo(grupo);
-            primeros.add(tabla.get(0));
-            segundos.add(tabla.get(1));
-        }
-        ArrayList<JugadorTT> clasificados = new ArrayList<>(primeros);
-        clasificados.addAll(segundos);
-
-        armarRonda(clasificados);
+        cuadro = GeneradorLlaves.generar(clasificados(), azar);
     }
 
-    /** Empareja el mejor sembrado con el peor (i vs n-1-i). Si es impar, el mejor pasa por bye. */
-    private void armarRonda(List<JugadorTT> participantes) {
-        inicioRondaActual = llaves.size();
-        pasanPorBye.clear();
-        int n = participantes.size();
-        int desde = 0;
-        if (n % 2 != 0) {
-            pasanPorBye.add(participantes.get(0));
-            desde = 1;
-        }
-        int i = desde, j = n - 1;
-        while (i < j) {
-            llaves.add(new PartidoTT(participantes.get(i), participantes.get(j)));
-            i++;
-            j--;
-        }
-    }
-
-    /** Cuando termina la ronda actual, genera la siguiente o declara campeón. */
-    public void avanzarRonda() {
-        if (llaves.isEmpty()) {
-            throw new IllegalStateException("Primero debe crear las llaves.");
-        }
-        if (campeon != null) {
-            throw new IllegalStateException("El torneo ya terminó. Campeón: " + campeon.getNombre());
-        }
-        List<JugadorTT> avanzan = new ArrayList<>(pasanPorBye);
-        for (int k = inicioRondaActual; k < llaves.size(); k++) {
-            PartidoTT p = llaves.get(k);
-            if (!p.estaJugado()) {
-                throw new IllegalStateException("Hay partidos de la ronda actual sin resultado.");
+    public List<Clasificado> clasificados() {
+        List<Clasificado> lista = new ArrayList<>();
+        for (int g = 0; g < grupos.size(); g++) {
+            List<JugadorTT> tabla = tablaGrupo(grupos.get(g));
+            for (int pos = 0; pos < CLASIFICAN_POR_GRUPO && pos < tabla.size(); pos++) {
+                lista.add(new Clasificado(tabla.get(pos), g, pos + 1));
             }
-            avanzan.add(p.getGanador());
         }
-        // ordenar por fuerza para mantener el sembrado
-        avanzan.sort(Comparator.comparingInt(JugadorTT::getNivelFuerza).reversed());
-
-        if (avanzan.size() == 1) {
-            campeon = avanzan.get(0);
-        } else {
-            armarRonda(avanzan);
-        }
+        return lista;
     }
 
     // ------------------------------------------------------------------ resultados
-    /** Registra marcador y aplica puntos de ranking; luego recalcula el ranking. */
+    /** Registra marcador y aplica puntos de ranking; si hay cuadro, hace avanzar a los ganadores. */
     public void registrarResultado(PartidoTT partido, int setsA, int setsB) {
         partido.registrarMarcador(setsA, setsB);
         partido.registrarPuntos();
         ranking.calcular(jugadores);
+        if (cuadro != null) cuadro.actualizar();
     }
 
     // ------------------------------------------------------------------ tablas
@@ -205,20 +159,18 @@ public class TorneoTenisDeMesa {
     }
 
     public void mostrarLlaves() {
-        if (llaves.isEmpty()) {
+        if (cuadro == null) {
             System.out.println("(las llaves aún no fueron creadas)");
             return;
         }
         System.out.println("--- Llaves (eliminación directa) ---");
-        for (int i = 0; i < llaves.size(); i++) {
-            String marca = (i >= inicioRondaActual) ? "  [ronda actual] " : "  ";
-            System.out.println(marca + llaves.get(i));
+        List<List<Cruce>> rondas = cuadro.getRondas();
+        for (int r = 0; r < rondas.size(); r++) {
+            System.out.println(cuadro.nombreRonda(r) + ":");
+            for (Cruce c : rondas.get(r)) System.out.println("  " + c);
         }
-        for (JugadorTT j : pasanPorBye) {
-            System.out.println("  BYE: " + j.getNombre() + " pasa directo a la siguiente ronda");
-        }
-        if (campeon != null) {
-            System.out.println("*** CAMPEÓN: " + campeon.getNombre() + " ***");
+        if (getCampeon() != null) {
+            System.out.println("*** CAMPEÓN: " + getCampeon().getNombre() + " ***");
         }
     }
 
@@ -229,19 +181,17 @@ public class TorneoTenisDeMesa {
     }
 
     public List<PartidoTT> partidosPendientesLlaves() {
-        List<PartidoTT> res = new ArrayList<>();
-        for (int k = inicioRondaActual; k < llaves.size(); k++) {
-            if (!llaves.get(k).estaJugado()) res.add(llaves.get(k));
-        }
-        return res;
+        return cuadro == null ? new ArrayList<>() : cuadro.partidosPendientes();
     }
 
     // ------------------------------------------------------------------ getters
     public String getNombre() { return nombre; }
     public ArrayList<JugadorTT> getJugadores() { return jugadores; }
     public ArrayList<ArrayList<JugadorTT>> getGrupos() { return grupos; }
-    public ArrayList<PartidoTT> getLlaves() { return llaves; }
     public ArrayList<PartidoTT> getPartidosGrupo() { return partidosGrupo; }
     public Ranking getRanking() { return ranking; }
-    public JugadorTT getCampeon() { return campeon; }
+    public CuadroEliminatorio getCuadro() { return cuadro; }
+    public boolean hayLlaves() { return cuadro != null; }
+    public List<PartidoTT> getLlaves() { return cuadro == null ? new ArrayList<>() : cuadro.partidos(); }
+    public JugadorTT getCampeon() { return cuadro == null ? null : cuadro.getCampeon(); }
 }
