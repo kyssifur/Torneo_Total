@@ -11,6 +11,7 @@ public class TorneoBasquet extends TorneosEquipos implements Serializable {
     private ArrayList<Equipo> equipos;
     private ArrayList<Object> grupos;
     private ArrayList<PartidoBasquet> llaves;
+    private ArrayList<Equipo> equiposLibres;
 
     public TorneoBasquet(String nombre) {
         super();
@@ -18,28 +19,37 @@ public class TorneoBasquet extends TorneosEquipos implements Serializable {
         this.equipos = new ArrayList<>();
         this.grupos = new ArrayList<>();
         this.llaves = new ArrayList<>();
+        this.equiposLibres = new ArrayList<>();
     }
 
     public void registrarEquipoExistente(Equipo equipo) {
         this.equipos.add(equipo);
     }
 
-    public void formarEquipoDesdeBolsa(ArrayList<Jugador> bolsaJugadores, String nombreEquipo) {
-        Equipo nuevo = new Equipo(nombreEquipo, equipos.size() + 1, 60);
-        int jugadoresAsignados = 0;
-        while (!bolsaJugadores.isEmpty() && jugadoresAsignados < 3) {
-            nuevo.addJugador(bolsaJugadores.remove(0));
-            jugadoresAsignados++;
+    public String formarEquipoDesdeBolsa(ArrayList<Jugador> bolsaJugadores, String nombreEquipo) {
+        final int MIN_JUGADORES = 5;
+        
+        if (bolsaJugadores.size() < MIN_JUGADORES) {
+            return "- No hay suficientes jugadores en la bolsa. Se necesitan al menos " + MIN_JUGADORES + 
+                   " jugadores (actuales en bolsa: " + bolsaJugadores.size() + ").";
         }
-        this.equipos.add(nuevo);
-    }
 
-    public void crearGrupo() {
-        System.out.println("Grupo creado para torneo de básquet.");
+        Equipo nuevo = new Equipo(nombreEquipo, equipos.size() + 1, 70);
+        int asignados = 0;
+        
+        while (asignados < MIN_JUGADORES && !bolsaJugadores.isEmpty()) {
+            nuevo.addJugador(bolsaJugadores.remove(0));
+            asignados++;
+        }
+        
+        this.equipos.add(nuevo);
+        return "✔ Equipo '" + nombreEquipo + "' formado con éxito con " + asignados + " jugadores de la bolsa.";
     }
 
     public String crearLlaves() {
         this.llaves.clear();
+        this.equiposLibres.clear();
+        
         if (equipos.size() < 2) {
             return "- Se necesitan al menos 2 equipos inscritos para generar los enfrentamientos.\n";
         }
@@ -47,33 +57,60 @@ public class TorneoBasquet extends TorneosEquipos implements Serializable {
         ArrayList<Equipo> mezcla = new ArrayList<>(equipos);
         Collections.shuffle(mezcla);
 
+        return armarPartidosDeLista(mezcla, "FASE 1: ENFRENTAMIENTOS GENERADOS");
+    }
+
+    public String generarSiguienteRonda() {
+        ArrayList<Equipo> clasificados = new ArrayList<>();
+
+        for (PartidoBasquet p : llaves) {
+            if (p.getGanador() != null) {
+                clasificados.add(p.getGanador());
+            } else {
+                return "- Aún hay partidos pendientes o en empate en la ronda actual.";
+            }
+        }
+
+        clasificados.addAll(this.equiposLibres);
+        this.equiposLibres.clear();
+
+        if (clasificados.size() == 1) {
+            this.llaves.clear();
+            return "¡TORNEO FINALIZADO! EL GRAN CAMPEÓN ES: " + clasificados.get(0).getNombre().toUpperCase() + " 🏆";
+        }
+
+        if (clasificados.size() < 2) {
+            return "⚠ No hay suficientes equipos para continuar.";
+        }
+
+        this.llaves.clear();
+        return armarPartidosDeLista(clasificados, "SIGUIENTE RONDA GENERADA");
+    }
+
+    private String armarPartidosDeLista(ArrayList<Equipo> participantes, String titulo) {
         StringBuilder sb = new StringBuilder();
-        sb.append("\n--- ENFRENTAMIENTOS GENERADOS ---\n");
+        sb.append("\n--- ").append(titulo).append(" ---\n");
         
-        int totalEquipos = mezcla.size();
-        int limite = totalEquipos - (totalEquipos % 2);
+        int total = participantes.size();
+        int limite = total - (total % 2);
 
         for (int i = 0; i < limite; i += 2) {
-            PartidoBasquet partido = new PartidoBasquet(mezcla.get(i), mezcla.get(i + 1));
+            PartidoBasquet partido = new PartidoBasquet(participantes.get(i), participantes.get(i + 1));
             this.llaves.add(partido);
-            sb.append("🏀 ").append(mezcla.get(i).getNombre())
-              .append(" vs ").append(mezcla.get(i + 1).getNombre()).append("\n");
+            sb.append("🏀 ").append(participantes.get(i).getNombre())
+              .append(" vs ").append(participantes.get(i + 1).getNombre()).append("\n");
         }
         
-        if (totalEquipos % 2 != 0) {
-            Equipo equipoLibre = mezcla.get(totalEquipos - 1);
-            sb.append("¡¡FELICIDADES!! Equipo ").append(equipoLibre.getNombre())
-              .append(" pasa DIRECTO a la siguiente ronda por cantidad impar de equipos.\n");
+        if (total % 2 != 0) {
+            Equipo equipoLibre = participantes.get(total - 1);
+            this.equiposLibres.add(equipoLibre);
+            sb.append("⭐ El equipo ").append(equipoLibre.getNombre())
+              .append(" pasa DIRECTO a la siguiente ronda por cantidad impar.\n");
         }
         
         return sb.toString();
     }
 
-    public ArrayList<Equipo> getEquipos() {
-        return this.equipos;
-    }
-
-    public ArrayList<PartidoBasquet> getLlaves() {
-        return this.llaves;
-    }
+    public ArrayList<Equipo> getEquipos() { return this.equipos; }
+    public ArrayList<PartidoBasquet> getLlaves() { return this.llaves; }
 }

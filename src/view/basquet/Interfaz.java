@@ -81,7 +81,7 @@ public class Interfaz extends JFrame {
         
         JButton btnVerEquipos = new JButton("Ver Equipos");
         JButton btnGenerarPartidos = new JButton("Generar Llaves");
-        JButton btnIniciarPartido = new JButton("Iniciar Partido");
+        JButton btnIniciarPartido = new JButton("Siguiente Partido / Jugar");
         JButton btnGuardar = new JButton("Guardar Local");
         JButton btnCargar = new JButton("Cargar Local");
         
@@ -167,12 +167,27 @@ public class Interfaz extends JFrame {
                 JOptionPane.showMessageDialog(null, "Primero debes generar los enfrentamientos.");
                 return;
             }
-            PartidoBasquet partidoActual = controller.getTorneo().getLlaves().get(0);
-            VentanaPartido ventanaPartido = new VentanaPartido(partidoActual);
-            ventanaPartido.setVisible(true);
+
+            PartidoBasquet siguientePartido = controller.obtenerSiguientePartidoPendiente();
+
+            if (siguientePartido != null) {
+                VentanaPartido ventanaPartido = new VentanaPartido(siguientePartido);
+                ventanaPartido.setVisible(true);
+            } else {
+                String resultadoSiguienteRonda = controller.handleGenerarSiguienteRonda();
+                areaResultados.append(resultadoSiguienteRonda + "\n");
+                JOptionPane.showMessageDialog(this, resultadoSiguienteRonda, "Fase del Torneo", JOptionPane.INFORMATION_MESSAGE);
+
+                PartidoBasquet partidoFinal = controller.obtenerSiguientePartidoPendiente();
+                if (partidoFinal != null) {
+                    VentanaPartido ventanaPartido = new VentanaPartido(partidoFinal);
+                    ventanaPartido.setVisible(true);
+                } else {
+                    JOptionPane.showMessageDialog(this, "¡El torneo ha finalizado por completo o ya no quedan partidos pendientes!", "Torneo Finalizado", JOptionPane.INFORMATION_MESSAGE);
+                }
+            }
         });
 
-        // Botones de Guardar y Cargar (Local Storage)
         btnGuardar.addActionListener(e -> {
             String resultado = controller.guardarDatosLocales("torneo_basquet.dat");
             areaResultados.append(resultado + "\n");
@@ -181,7 +196,9 @@ public class Interfaz extends JFrame {
 
         btnCargar.addActionListener(e -> {
             String resultado = controller.cargarDatosLocales("torneo_basquet.dat");
-            areaResultados.append(resultado + "\n");
+            areaResultados.append("\n" + resultado + "\n");
+            areaResultados.append(controller.obtenerEquiposTexto());
+            areaResultados.append(controller.obtenerLlavesActualesTexto());
             JOptionPane.showMessageDialog(null, resultado);
         });
     }
