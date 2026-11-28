@@ -1,7 +1,6 @@
 package model.futbol;
 
-import java.util.ArrayList;
-
+import java.util.*;
 import model.Equipo;
 import model.Jugador;
 
@@ -19,7 +18,6 @@ public class EquipoFutbol extends Equipo {
         super(nombre, ranking, nivelFuerza);
     }
 
-    @Override
     public void addJugador(Jugador j) {
         if (!(j instanceof JugadorFutbol)) {
             throw new IllegalArgumentException("Un equipo de futbol solo acepta JugadorFutbol");
@@ -36,7 +34,7 @@ public class EquipoFutbol extends Equipo {
         super.addJugador(nuevo);
     }
 
-    /** Plantel tipado como JugadorFutbol (copia de la lista interna). */
+    //Plantel tipado como JugadorFutbol 
     public ArrayList<JugadorFutbol> getPlantel() {
         ArrayList<JugadorFutbol> plantel = new ArrayList<>();
         for (Jugador j : getJugadores()) {
