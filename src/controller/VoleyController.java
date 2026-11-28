@@ -1,5 +1,5 @@
 package controller;
-import java.util.*;
+import java.util.ArrayList;
 import model.Equipo;
 import model.voley.PartidoVoley;
 import model.voley.TorneoVoley;
@@ -94,6 +94,9 @@ public class VoleyController {
             ArrayList<PartidoVoley> llaves = torneo.getLlaves();
             if (num < 0 || num >= llaves.size()) {
                 return "Número de partido inválido.";
+            }
+            if (setsA < 0 || setsB < 0 || setsA > 3 || setsB > 3) {
+                return "Los sets deben estar entre 0 y 3.";
             }
             llaves.get(num).registrarMarcador(setsA, setsB);
             return "OK";

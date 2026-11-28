@@ -1,7 +1,6 @@
 package model.voley;
 import java.io.*;
-import java.util.ArrayList;
-import java.util.Scanner;
+import java.util.*;
 import model.Equipo;
 import model.Grupo;
 import model.Jugador;
@@ -19,10 +18,12 @@ public class TorneoVoley {
         this.grupos = new ArrayList<Grupo>();
         this.llaves = new ArrayList<PartidoVoley>();
         this.rutaArchivo = "datos/voley.txt";
+        cargarArchivo();
     }
 
     public void registrarEquipoExistente(Equipo eq) {
         this.equipos.add(eq);
+        guardarArchivo();
     }
 
     public void formarEquipo(String nombreEquipo, int ranking, int fuerza, ArrayList<Jugador> jugadores) {
@@ -31,6 +32,7 @@ public class TorneoVoley {
             nuevoEquipo.addJugador(jugadores.get(i));
         }
         this.equipos.add(nuevoEquipo);
+        guardarArchivo();
     }
 
     public void crearGrupo(Grupo grupo) {
@@ -84,6 +86,10 @@ public class TorneoVoley {
     }
 
     public void guardarArchivo() {
+        File carpeta = new File("datos");
+        if (!carpeta.exists()) {
+            carpeta.mkdir();
+        }
         try {
             PrintWriter fileOut = new PrintWriter(rutaArchivo);
             for (int i = 0; i < equipos.size(); i++) {
@@ -99,17 +105,29 @@ public class TorneoVoley {
     }
 
     public void cargarArchivo() {
+        File archivo = new File(rutaArchivo);
+        if (!archivo.exists()) {
+            return;
+        }
         try {
             Scanner fileIn = new Scanner(new FileReader(rutaArchivo));
             while (fileIn.hasNextLine()) {
                 String nombreEq = fileIn.nextLine();
+                if (!fileIn.hasNextLine()) {
+                    break;
+                }
                 int ranking = Integer.parseInt(fileIn.nextLine());
+                if (!fileIn.hasNextLine()) {
+                    break;
+                }
                 int fuerza = Integer.parseInt(fileIn.nextLine());
                 this.equipos.add(new Equipo(nombreEq, ranking, fuerza));
             }
             fileIn.close();
         } catch (FileNotFoundException e) {
             System.out.println("Error al leer: " + e.getMessage());
+        } catch (NumberFormatException e) {
+            System.out.println("Error de formato: " + e.getMessage());
         }
     }
 }
