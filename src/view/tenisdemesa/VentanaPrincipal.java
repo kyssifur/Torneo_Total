@@ -1,8 +1,8 @@
 package view.tenisdemesa;
 
+import controller.TenisDeMesaController;
 import model.tenisdemesa.PartidoTT;
 import model.tenisdemesa.TorneoTenisDeMesa;
-import model.tenisdemesa.TorneosIndividual;
 
 import javax.swing.*;
 import java.awt.*;
@@ -16,9 +16,7 @@ public class VentanaPrincipal extends JFrame {
 
     private static final String NOMBRE_POR_DEFECTO = "Torneo de Tenis de Mesa";
 
-    private TorneosIndividual contenedor;
-    private TorneoTenisDeMesa torneo;
-    private int numeroTorneo = 1;
+    private final TenisDeMesaController controller = new TenisDeMesaController();
 
     private final JTabbedPane pestanas = new JTabbedPane();
     private final JLabel lblTorneo = new JLabel(" ");
@@ -31,8 +29,7 @@ public class VentanaPrincipal extends JFrame {
         super("Organizador de Torneos de Tenis de Mesa");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        contenedor = new TorneosIndividual(numeroTorneo);
-        torneo = contenedor.crearTorneo(pedirNombre());
+        controller.nuevoTorneo(pedirNombre());
 
         panelJugadores = new PanelJugadores(this);
         panelGrupos = new PanelGrupos(this);
@@ -90,33 +87,37 @@ public class VentanaPrincipal extends JFrame {
     }
 
     // ------------------------------------------------------------------ acciones compartidas
-    public TorneoTenisDeMesa getTorneo() { return torneo; }
+    public TenisDeMesaController getController() { return controller; }
+
+    public TorneoTenisDeMesa getTorneo() { return controller.getTorneo(); }
 
     public void irAPestana(int indice) { pestanas.setSelectedIndex(indice); }
 
-    /** Abre el diálogo de marcador y registra el resultado en el torneo. */
+    /** Abre el diálogo de marcador y registra el resultado a través del controlador. */
     public void registrarResultado(PartidoTT partido) {
         int[] r = DialogoResultado.pedir(this, partido);
         if (r == null) return;
+        boolean campeonNuevo = false;
         try {
-            torneo.registrarResultado(partido, r[0], r[1]);
+            campeonNuevo = controller.registrarResultado(partido, r[0], r[1]);
         } catch (IllegalArgumentException | IllegalStateException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "No se pudo registrar el resultado",
                 JOptionPane.ERROR_MESSAGE);
         }
         refrescarTodo();
+        if (campeonNuevo) {
+            JOptionPane.showMessageDialog(this,
+                "El campeón del torneo es\n" + getTorneo().getCampeon().getNombre() + "!",
+                "Torneo finalizado", JOptionPane.INFORMATION_MESSAGE);
+        }
     }
-
-    public void torneoFinalizado() { contenedor.finalizarTorneo(); }
 
     private void nuevoTorneo() {
         int op = JOptionPane.showConfirmDialog(this,
             "Se perderán los jugadores y resultados del torneo actual.\n¿Crear un nuevo torneo?",
             "Nuevo torneo", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         if (op != JOptionPane.YES_OPTION) return;
-        String nombre = pedirNombre();
-        contenedor = new TorneosIndividual(++numeroTorneo);
-        torneo = contenedor.crearTorneo(nombre);
+        controller.nuevoTorneo(pedirNombre());
         panelJugadores.reiniciarFormulario();
         refrescarTodo();
         irAPestana(PESTANA_JUGADORES);
@@ -127,13 +128,9 @@ public class VentanaPrincipal extends JFrame {
         panelGrupos.refrescar();
         panelLlaves.refrescar();
         panelRanking.refrescar();
-
-        String fase;
-        if (torneo.getCampeon() != null) fase = "Torneo finalizado";
-        else if (!torneo.getLlaves().isEmpty()) fase = "Eliminación directa";
-        else if (!torneo.getGrupos().isEmpty()) fase = "Fase de grupos";
-        else fase = "Registro de jugadores";
-        lblTorneo.setText(torneo.getNombre() + "   |   Fase: " + fase + "   |   " + contenedor);
+        lblTorneo.setText(getTorneo().getNombre()
+            + "   |   Fase: " + controller.getFase().getEtiqueta()
+            + "   |   " + controller.getContenedor());
     }
 
     // ------------------------------------------------------------------ main

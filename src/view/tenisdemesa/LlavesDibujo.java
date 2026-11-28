@@ -1,8 +1,10 @@
 package view.tenisdemesa;
 
+import model.tenisdemesa.Clasificado;
+import model.tenisdemesa.CuadroEliminatorio;
+import model.tenisdemesa.Cruce;
 import model.tenisdemesa.JugadorTT;
 import model.tenisdemesa.PartidoTT;
-import model.tenisdemesa.TorneoTenisDeMesa;
 
 import javax.swing.*;
 import java.awt.*;
@@ -10,38 +12,23 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Dibuja el cuadro de eliminación directa. Las rondas se reconstruyen a partir de la lista plana
- * de llaves del torneo: cada ronda tiene floor(participantes / 2) partidos y, si los participantes
- * son impares, uno pasa por BYE a la siguiente.
+ * Dibuja el cuadro de eliminación directa como un árbol: cada casilla de una ronda
+ * queda centrada entre las dos casillas que la alimentan.
  */
 public class LlavesDibujo extends JPanel {
-    private static final int W = 210, H = 56, G = 64, M = 24, TOP = 56, EXTRA = 30, BYE_H = 30;
+    private static final int W = 220, H = 56, G = 60, M = 24, TOP = 56, ESPACIO = 30;
+    private static final Color COLOR_BYE = new Color(0xEAF1FA);
+    private static final Color FONDO_CAMPEON = new Color(0xFFF3C4);
+    private static final Color BORDE_CAMPEON = new Color(0xD9A400);
+    private static final Font FUENTE_ETIQUETA = Estilo.NORMAL.deriveFont(10f);
 
-    private static class Ronda {
-        String titulo;
-        int total;
-        final List<PartidoTT> partidos = new ArrayList<>();
-        final List<JugadorTT> byes = new ArrayList<>();
-    }
-
-    private static class Caja {
-        Rectangle r;
-        PartidoTT partido;   // null = "por definir"
-        JugadorTT bye;       // distinto de null = caja de BYE
-        int ronda;
-    }
-
-    private final List<Ronda> rondas = new ArrayList<>();
-    private final List<Caja> cajas = new ArrayList<>();
-    private final Set<PartidoTT> pendientes = new HashSet<>();
+    private final List<List<Rectangle>> cajas = new ArrayList<>();
+    private CuadroEliminatorio cuadro;
     private Rectangle cajaCampeon;
-    private JugadorTT campeon;
     private Consumer<PartidoTT> alSeleccionar;
 
     public LlavesDibujo() {
@@ -63,114 +50,65 @@ public class LlavesDibujo extends JPanel {
 
     public void setAlSeleccionar(Consumer<PartidoTT> accion) { this.alSeleccionar = accion; }
 
-    // ------------------------------------------------------------------ datos y posiciones
-    public void mostrar(TorneoTenisDeMesa t) {
-        rondas.clear();
+    // ------------------------------------------------------------------ posiciones
+    public void mostrar(CuadroEliminatorio nuevo) {
+        cuadro = nuevo;
         cajas.clear();
-        pendientes.clear();
-        pendientes.addAll(t.partidosPendientesLlaves());
-        campeon = t.getCampeon();
         cajaCampeon = null;
-
-        int participantes = t.getGrupos().size() * 2;   // 2 clasificados por grupo
-        List<Integer> tamanos = new ArrayList<>();
-        for (int p = participantes; p > 1; ) {
-            int partidos = p / 2;
-            tamanos.add(partidos);
-            p = partidos + (p % 2);
+        if (cuadro == null) {
+            setPreferredSize(new Dimension(400, 200));
+        } else {
+            calcularPosiciones();
         }
-
-        List<PartidoTT> llaves = t.getLlaves();
-        List<JugadorTT> pool = new ArrayList<>();
-        int idx = 0;
-        for (int r = 0; r < tamanos.size(); r++) {
-            Ronda ronda = new Ronda();
-            ronda.total = tamanos.get(r);
-            ronda.titulo = tituloRonda(r, tamanos.size());
-            int hasta = Math.min(llaves.size(), idx + ronda.total);
-            if (idx < llaves.size()) ronda.partidos.addAll(llaves.subList(idx, hasta));
-            idx = hasta;
-
-            if (r > 0) {   // el BYE es quien está en el grupo de avanzados pero no juega esta ronda
-                for (JugadorTT j : pool) {
-                    boolean juega = false;
-                    for (PartidoTT p : ronda.partidos) {
-                        if (p.getJugadorA().equals(j) || p.getJugadorB().equals(j)) juega = true;
-                    }
-                    if (!juega && !ronda.partidos.isEmpty()) ronda.byes.add(j);
-                }
-            }
-            List<JugadorTT> siguiente = new ArrayList<>(ronda.byes);
-            for (PartidoTT p : ronda.partidos) if (p.getGanador() != null) siguiente.add(p.getGanador());
-            pool = siguiente;
-            rondas.add(ronda);
-        }
-        calcularPosiciones();
         revalidate();
         repaint();
     }
 
-    private static String tituloRonda(int r, int total) {
-        int desdeElFinal = total - 1 - r;
-        if (desdeElFinal == 0) return "Final";
-        if (desdeElFinal == 1) return "Semifinales";
-        if (desdeElFinal == 2) return "Cuartos de final";
-        return "Ronda " + (r + 1);
-    }
-
     private void calcularPosiciones() {
-        int R = rondas.size();
-        if (R == 0) {
-            setPreferredSize(new Dimension(400, 200));
-            return;
-        }
-        int areaH = rondas.get(0).total * (H + EXTRA);
-        int maxByes = 0;
-        for (int r = 0; r < R; r++) {
-            Ronda ronda = rondas.get(r);
+        List<List<Cruce>> rondas = cuadro.getRondas();
+        int alturaArea = rondas.get(0).size() * (H + ESPACIO);
+        for (int r = 0; r < rondas.size(); r++) {
             int x = M + r * (W + G);
-            double slot = areaH / (double) ronda.total;
-            for (int i = 0; i < ronda.total; i++) {
-                Caja c = new Caja();
-                c.ronda = r;
-                c.partido = i < ronda.partidos.size() ? ronda.partidos.get(i) : null;
-                int yc = (int) (TOP + slot * (i + 0.5));
-                c.r = new Rectangle(x, yc - H / 2, W, H);
-                cajas.add(c);
+            int cantidad = rondas.get(r).size();
+            double hueco = alturaArea / (double) cantidad;
+            List<Rectangle> fila = new ArrayList<>();
+            for (int i = 0; i < cantidad; i++) {
+                int centro = (int) (TOP + hueco * (i + 0.5));
+                fila.add(new Rectangle(x, centro - H / 2, W, H));
             }
-            for (int k = 0; k < ronda.byes.size(); k++) {
-                Caja c = new Caja();
-                c.ronda = r;
-                c.bye = ronda.byes.get(k);
-                c.r = new Rectangle(x, TOP + areaH + 14 + k * (BYE_H + 8), W, BYE_H);
-                cajas.add(c);
-            }
-            maxByes = Math.max(maxByes, ronda.byes.size());
+            cajas.add(fila);
         }
-        int xc = M + R * (W + G);
-        cajaCampeon = new Rectangle(xc, TOP + areaH / 2 - 36, W, 72);
-        int ancho = xc + W + M;
-        int alto = TOP + areaH + (maxByes > 0 ? 14 + maxByes * (BYE_H + 8) : 0) + M;
-        setPreferredSize(new Dimension(ancho, alto));
+        int xCampeon = M + rondas.size() * (W + G);
+        cajaCampeon = new Rectangle(xCampeon, TOP + alturaArea / 2 - 36, W, 72);
+        setPreferredSize(new Dimension(xCampeon + W + M, TOP + alturaArea + M));
     }
 
-    private PartidoTT partidoPendienteEn(Point pt) {
-        for (Caja c : cajas) {
-            if (c.partido != null && pendientes.contains(c.partido) && c.r.contains(pt)) return c.partido;
+    private Cruce cruceEn(Point punto) {
+        if (cuadro == null) return null;
+        List<List<Cruce>> rondas = cuadro.getRondas();
+        for (int r = 0; r < rondas.size(); r++) {
+            for (int i = 0; i < rondas.get(r).size(); i++) {
+                if (cajas.get(r).get(i).contains(punto)) return rondas.get(r).get(i);
+            }
         }
         return null;
+    }
+
+    private PartidoTT partidoPendienteEn(Point punto) {
+        Cruce c = cruceEn(punto);
+        return c != null && c.estaPendiente() ? c.getPartido() : null;
     }
 
     @Override
     public String getToolTipText(MouseEvent e) {
-        for (Caja c : cajas) {
-            if (c.partido != null && c.r.contains(e.getPoint())) {
-                return pendientes.contains(c.partido)
-                    ? "Partido #" + c.partido.getIdPartido() + ": clic para registrar el resultado"
-                    : "Partido #" + c.partido.getIdPartido();
-            }
-        }
-        return null;
+        Cruce c = cruceEn(e.getPoint());
+        if (c == null) return null;
+        if (c.esBye()) return c.getJugadorA().getNombre() + " pasa directo a la siguiente ronda (BYE)";
+        PartidoTT p = c.getPartido();
+        if (p == null) return "Esperando a los ganadores de la ronda anterior";
+        return c.estaPendiente()
+            ? "Partido #" + p.getIdPartido() + ": clic para registrar el resultado"
+            : "Partido #" + p.getIdPartido();
     }
 
     // ------------------------------------------------------------------ dibujo
@@ -181,155 +119,180 @@ public class LlavesDibujo extends JPanel {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-        if (rondas.isEmpty()) {
+        if (cuadro == null) {
             g.setFont(Estilo.NORMAL);
             g.setColor(Estilo.GRIS);
-            String s = "El cuadro de llaves aparecerá aquí cuando existan los grupos.";
-            FontMetrics fm = g.getFontMetrics();
-            g.drawString(s, (getWidth() - fm.stringWidth(s)) / 2, getHeight() / 2);
+            String s = "El cuadro de llaves aparecerá aquí cuando se realice el sorteo.";
+            g.drawString(s, (getWidth() - g.getFontMetrics().stringWidth(s)) / 2, getHeight() / 2);
             g.dispose();
             return;
         }
 
-        // títulos de columna
-        g.setFont(Estilo.SUBTITULO);
-        g.setColor(Estilo.AZUL);
-        for (int r = 0; r < rondas.size(); r++) {
-            centrado(g, rondas.get(r).titulo, M + r * (W + G), W, TOP - 22);
-        }
-        centrado(g, "Campeón", cajaCampeon.x, W, TOP - 22);
-
-        // conexiones (debajo de las cajas)
+        dibujarTitulos(g);
         g.setStroke(new BasicStroke(2f));
-        for (Caja c : cajas) {
-            if (c.bye != null) conectar(g, c, c.bye);
-            else if (c.partido != null && c.partido.getGanador() != null) conectar(g, c, c.partido.getGanador());
-        }
+        dibujarConexiones(g, false);
+        dibujarConexiones(g, true);
         g.setStroke(new BasicStroke(1f));
 
-        for (Caja c : cajas) {
-            if (c.bye != null) dibujarBye(g, c);
-            else dibujarPartido(g, c);
+        List<List<Cruce>> rondas = cuadro.getRondas();
+        for (int r = 0; r < rondas.size(); r++) {
+            for (int i = 0; i < rondas.get(r).size(); i++) {
+                dibujarCruce(g, cajas.get(r).get(i), rondas.get(r).get(i));
+            }
         }
         dibujarCampeon(g);
         g.dispose();
     }
 
-    private void conectar(Graphics2D g, Caja origen, JugadorTT jugador) {
-        Rectangle destino = null;
-        int desplazamiento = 0;
-        for (Caja d : cajas) {
-            if (d.ronda != origen.ronda + 1) continue;
-            boolean juega = d.partido != null
-                && (d.partido.getJugadorA().equals(jugador) || d.partido.getJugadorB().equals(jugador));
-            if (juega || (d.bye != null && d.bye.equals(jugador))) {
-                destino = d.r;
-                desplazamiento = (cajas.indexOf(d) % 4) * 9;   // cada destino tiene su propia vertical
+    private void dibujarTitulos(Graphics2D g) {
+        g.setFont(Estilo.SUBTITULO);
+        g.setColor(Estilo.AZUL);
+        for (int r = 0; r < cajas.size(); r++) {
+            centrado(g, cuadro.nombreRonda(r), cajas.get(r).get(0).x, W, TOP - 22);
+        }
+        centrado(g, "Campeón", cajaCampeon.x, W, TOP - 22);
+    }
+
+    /** Se dibuja en dos pasadas para que los tramos ya resueltos queden por encima de los pendientes. */
+    private void dibujarConexiones(Graphics2D g, boolean resueltas) {
+        List<List<Cruce>> rondas = cuadro.getRondas();
+        int ultima = rondas.size() - 1;
+        for (int r = 0; r <= ultima; r++) {
+            for (int i = 0; i < rondas.get(r).size(); i++) {
+                boolean resuelto = rondas.get(r).get(i).getGanador() != null;
+                if (resuelto != resueltas) continue;
+                Rectangle destino = r < ultima ? cajas.get(r + 1).get(i / 2) : cajaCampeon;
+                conectar(g, cajas.get(r).get(i), destino, resueltas);
             }
         }
-        if (destino == null && origen.ronda == rondas.size() - 1 && jugador.equals(campeon)) {
-            destino = cajaCampeon;
-            desplazamiento = 18;
-        }
-        if (destino == null) return;
-        int x1 = origen.r.x + origen.r.width, y1 = origen.r.y + origen.r.height / 2;
+    }
+
+    private void conectar(Graphics2D g, Rectangle origen, Rectangle destino, boolean resuelto) {
+        int x1 = origen.x + origen.width, y1 = origen.y + origen.height / 2;
         int x2 = destino.x, y2 = destino.y + destino.height / 2;
-        int xm = x1 + 12 + desplazamiento;
-        g.setColor(Estilo.AZUL_CLARO);
+        int xm = x1 + G / 2;
+        g.setColor(resuelto ? Estilo.AZUL_CLARO : Estilo.BORDE);
         g.drawLine(x1, y1, xm, y1);
         g.drawLine(xm, y1, xm, y2);
         g.drawLine(xm, y2, x2, y2);
     }
 
-    private void dibujarPartido(Graphics2D g, Caja c) {
-        Rectangle r = c.r;
-        PartidoTT p = c.partido;
-        boolean pendiente = p != null && pendientes.contains(p);
+    private void dibujarCruce(Graphics2D g, Rectangle r, Cruce cruce) {
         RoundRectangle2D forma = new RoundRectangle2D.Float(r.x, r.y, r.width, r.height, 10, 10);
-        g.setColor(Color.WHITE);
+        g.setColor(cruce.esBye() ? COLOR_BYE : Color.WHITE);
         g.fill(forma);
 
-        if (p == null) {
-            g.setFont(Estilo.NORMAL.deriveFont(Font.ITALIC));
-            g.setColor(Estilo.GRIS);
-            centradoVertical(g, "Por definir", r.x, r.width, r);
-        } else {
-            Shape clipPrevio = g.getClip();
-            g.clip(forma);
-            int mitad = r.height / 2;
-            for (int fila = 0; fila < 2; fila++) {
-                JugadorTT j = fila == 0 ? p.getJugadorA() : p.getJugadorB();
-                int sets = fila == 0 ? p.getSetsA() : p.getSetsB();
-                boolean gano = p.getGanador() != null && p.getGanador().equals(j);
-                Rectangle fr = new Rectangle(r.x, r.y + fila * mitad, r.width, mitad);
-                if (gano) {
-                    g.setColor(Estilo.VERDE_SUAVE);
-                    g.fill(fr);
-                }
-                g.setFont(gano ? Estilo.NEGRITA : Estilo.NORMAL);
-                g.setColor(p.estaJugado() && !gano ? Estilo.GRIS : Color.BLACK);
-                FontMetrics fm = g.getFontMetrics();
-                int base = fr.y + (fr.height - fm.getHeight()) / 2 + fm.getAscent();
-                String marcador = p.estaJugado() ? String.valueOf(sets) : "-";
-                int anchoMarcador = fm.stringWidth(marcador);
-                g.drawString(recortar(j.getNombre(), fm, r.width - anchoMarcador - 32), r.x + 10, base);
-                g.drawString(marcador, r.x + r.width - 10 - anchoMarcador, base);
-            }
-            g.setColor(Estilo.BORDE);
-            g.drawLine(r.x, r.y + mitad, r.x + r.width, r.y + mitad);
-            g.setClip(clipPrevio);
-        }
+        Shape clipPrevio = g.getClip();
+        g.clip(forma);
+        int mitad = r.height / 2;
+        Rectangle filaA = new Rectangle(r.x, r.y, r.width, mitad);
+        Rectangle filaB = new Rectangle(r.x, r.y + mitad, r.width, r.height - mitad);
+        dibujarFila(g, filaA, cruce, cruce.getJugadorA(), true);
+        if (cruce.esBye()) dibujarEtiquetaBye(g, filaB);
+        else dibujarFila(g, filaB, cruce, cruce.getJugadorB(), false);
+        g.setColor(Estilo.BORDE);
+        g.drawLine(r.x, r.y + mitad, r.x + r.width, r.y + mitad);
+        g.setClip(clipPrevio);
+
+        boolean pendiente = cruce.estaPendiente();
         g.setStroke(new BasicStroke(pendiente ? 2.5f : 1.2f));
-        g.setColor(pendiente ? Estilo.NARANJA : (p == null ? Estilo.BORDE : Estilo.GRIS));
+        g.setColor(colorBorde(cruce, pendiente));
         g.draw(forma);
         g.setStroke(new BasicStroke(1f));
     }
 
-    private void dibujarBye(Graphics2D g, Caja c) {
-        RoundRectangle2D forma = new RoundRectangle2D.Float(c.r.x, c.r.y, c.r.width, c.r.height, 10, 10);
-        g.setColor(new Color(0xEAF1FA));
-        g.fill(forma);
-        g.setColor(Estilo.AZUL_CLARO);
-        g.draw(forma);
-        g.setFont(Estilo.NORMAL);
+    private Color colorBorde(Cruce cruce, boolean pendiente) {
+        if (pendiente) return Estilo.NARANJA;
+        if (cruce.esBye()) return Estilo.AZUL_CLARO;
+        return cruce.getPartido() == null ? Estilo.BORDE : Estilo.GRIS;
+    }
+
+    private void dibujarFila(Graphics2D g, Rectangle fila, Cruce cruce, JugadorTT jugador, boolean esA) {
+        if (jugador == null) {
+            g.setFont(Estilo.NORMAL.deriveFont(Font.ITALIC));
+            g.setColor(Estilo.GRIS);
+            g.drawString("Por definir", fila.x + 10, lineaBase(g, fila));
+            return;
+        }
+        PartidoTT partido = cruce.getPartido();
+        boolean jugado = partido != null && partido.estaJugado();
+        boolean gano = jugado && partido.getGanador().equals(jugador);
+        if (gano) {
+            g.setColor(Estilo.VERDE_SUAVE);
+            g.fill(fila);
+        }
+        g.setFont(gano ? Estilo.NEGRITA : Estilo.NORMAL);
+        g.setColor(jugado && !gano ? Estilo.GRIS : Color.BLACK);
         FontMetrics fm = g.getFontMetrics();
-        String texto = "BYE: " + c.bye.getNombre() + " pasa directo";
-        g.setColor(Color.BLACK);
-        centradoVertical(g, recortar(texto, fm, c.r.width - 16), c.r.x, c.r.width, c.r);
+        int base = lineaBase(g, fila);
+
+        String marcador = marcador(cruce, esA);
+        int anchoMarcador = fm.stringWidth(marcador);
+        g.drawString(marcador, fila.x + fila.width - 10 - anchoMarcador, base);
+
+        String etiqueta = etiquetaOrigen(jugador);
+        int anchoEtiqueta = etiqueta.isEmpty() ? 0 : g.getFontMetrics(FUENTE_ETIQUETA).stringWidth(etiqueta) + 6;
+        String nombre = recortar(jugador.getNombre(), fm, fila.width - anchoMarcador - anchoEtiqueta - 28);
+        g.drawString(nombre, fila.x + 10, base);
+        if (!etiqueta.isEmpty()) {
+            g.setFont(FUENTE_ETIQUETA);
+            g.setColor(Estilo.GRIS);
+            g.drawString(etiqueta, fila.x + 10 + fm.stringWidth(nombre) + 6, base);
+        }
+    }
+
+    private String marcador(Cruce cruce, boolean esA) {
+        if (cruce.esBye()) return "";
+        PartidoTT p = cruce.getPartido();
+        if (p == null || !p.estaJugado()) return "-";
+        return String.valueOf(esA ? p.getSetsA() : p.getSetsB());
+    }
+
+    private String etiquetaOrigen(JugadorTT jugador) {
+        Clasificado c = cuadro.getOrigen(jugador);
+        return c == null ? "" : c.getEtiqueta();
+    }
+
+    private void dibujarEtiquetaBye(Graphics2D g, Rectangle fila) {
+        g.setFont(Estilo.NORMAL.deriveFont(Font.ITALIC));
+        g.setColor(Estilo.AZUL_CLARO);
+        g.drawString("BYE · pasa directo", fila.x + 10, lineaBase(g, fila));
     }
 
     private void dibujarCampeon(Graphics2D g) {
         Rectangle r = cajaCampeon;
+        JugadorTT campeon = cuadro.getCampeon();
         RoundRectangle2D forma = new RoundRectangle2D.Float(r.x, r.y, r.width, r.height, 14, 14);
-        boolean hay = campeon != null;
-        g.setColor(hay ? new Color(0xFFF3C4) : Color.WHITE);
+        g.setColor(campeon != null ? FONDO_CAMPEON : Color.WHITE);
         g.fill(forma);
-        g.setStroke(new BasicStroke(hay ? 3f : 1.2f));
-        g.setColor(hay ? new Color(0xD9A400) : Estilo.BORDE);
+        g.setStroke(new BasicStroke(campeon != null ? 3f : 1.2f));
+        g.setColor(campeon != null ? BORDE_CAMPEON : Estilo.BORDE);
         g.draw(forma);
         g.setStroke(new BasicStroke(1f));
-        if (hay) {
+
+        if (campeon != null) {
             g.setFont(new Font("SansSerif", Font.BOLD, 17));
             g.setColor(Estilo.AZUL);
-            FontMetrics fm = g.getFontMetrics();
-            centradoVertical(g, recortar(campeon.getNombre(), fm, r.width - 20), r.x, r.width, r);
+            textoCentrado(g, recortar(campeon.getNombre(), g.getFontMetrics(), r.width - 20), r);
         } else {
             g.setFont(Estilo.NORMAL.deriveFont(Font.ITALIC));
             g.setColor(Estilo.GRIS);
-            centradoVertical(g, "Por definir", r.x, r.width, r);
+            textoCentrado(g, "Por definir", r);
         }
     }
 
-    // ------------------------------------------------------------------ utilidades de texto
-    private void centrado(Graphics2D g, String s, int x, int ancho, int y) {
+    // ------------------------------------------------------------------ texto
+    private int lineaBase(Graphics2D g, Rectangle fila) {
         FontMetrics fm = g.getFontMetrics();
-        g.drawString(s, x + (ancho - fm.stringWidth(s)) / 2, y);
+        return fila.y + (fila.height - fm.getHeight()) / 2 + fm.getAscent();
     }
 
-    private void centradoVertical(Graphics2D g, String s, int x, int ancho, Rectangle caja) {
-        FontMetrics fm = g.getFontMetrics();
-        int base = caja.y + (caja.height - fm.getHeight()) / 2 + fm.getAscent();
-        g.drawString(s, x + (ancho - fm.stringWidth(s)) / 2, base);
+    private void centrado(Graphics2D g, String s, int x, int ancho, int y) {
+        g.drawString(s, x + (ancho - g.getFontMetrics().stringWidth(s)) / 2, y);
+    }
+
+    private void textoCentrado(Graphics2D g, String s, Rectangle caja) {
+        g.drawString(s, caja.x + (caja.width - g.getFontMetrics().stringWidth(s)) / 2, lineaBase(g, caja));
     }
 
     private String recortar(String s, FontMetrics fm, int maximo) {
