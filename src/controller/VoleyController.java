@@ -8,7 +8,7 @@ public class VoleyController {
     private TorneoVoley torneo;
 
     public VoleyController() {
-        this.torneo = new TorneoVoley("Copa Voley UNSA 2026");
+        this.torneo = new TorneoVoley("Copa Voley UNSA");
     }
 
     public String registrarEquipo(String nombre, String rankingTxt, String fuerzaTxt) {
@@ -39,19 +39,8 @@ public class VoleyController {
                 + "\nFuerza: " + encontrado.getFuerza();
     }
 
-    public ArrayList<String[]> obtenerFilasEquipos() {
-        ArrayList<String[]> filas = new ArrayList<String[]>();
-        ArrayList<Equipo> lista = torneo.getEquipos();
-        for (int i = 0; i < lista.size(); i++) {
-            Equipo eq = lista.get(i);
-            String[] fila = {
-                eq.getNombre(),
-                "" + eq.getRanking(),
-                "" + eq.getFuerza()
-            };
-            filas.add(fila);
-        }
-        return filas;
+    public String verEquipos() {
+        return torneo.obtenerEquiposTexto();
     }
 
     public String generarLlaves() {
@@ -62,25 +51,8 @@ public class VoleyController {
         return "OK";
     }
 
-    public ArrayList<String[]> obtenerFilasLlaves() {
-        ArrayList<String[]> filas = new ArrayList<String[]>();
-        ArrayList<PartidoVoley> llaves = torneo.getLlaves();
-        for (int i = 0; i < llaves.size(); i++) {
-            PartidoVoley p = llaves.get(i);
-            String ganador = "Pendiente";
-            if (p.getGanador() != null) {
-                ganador = p.getGanador().getNombre();
-            }
-            String[] fila = {
-                "" + (i + 1),
-                p.getEquipoA().getNombre(),
-                p.getEquipoB().getNombre(),
-                p.getSetsGanadosA() + " - " + p.getSetsGanadosB(),
-                ganador
-            };
-            filas.add(fila);
-        }
-        return filas;
+    public String verLlaves() {
+        return torneo.obtenerLlavesTexto();
     }
 
     public String registrarMarcador(String numPartidoTxt, String setsATxt, String setsBTxt) {
@@ -94,9 +66,6 @@ public class VoleyController {
             ArrayList<PartidoVoley> llaves = torneo.getLlaves();
             if (num < 0 || num >= llaves.size()) {
                 return "Número de partido inválido.";
-            }
-            if (setsA < 0 || setsB < 0 || setsA > 3 || setsB > 3) {
-                return "Los sets deben estar entre 0 y 3.";
             }
             llaves.get(num).registrarMarcador(setsA, setsB);
             return "OK";

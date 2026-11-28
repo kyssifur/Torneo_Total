@@ -1,6 +1,7 @@
 package model.voley;
 import java.io.*;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Scanner;
 import model.Equipo;
 import model.Grupo;
 import model.Jugador;
@@ -17,7 +18,7 @@ public class TorneoVoley {
         this.equipos = new ArrayList<Equipo>();
         this.grupos = new ArrayList<Grupo>();
         this.llaves = new ArrayList<PartidoVoley>();
-        this.rutaArchivo = "datos/voley.txt";
+        this.rutaArchivo = "voley.txt";
         cargarArchivo();
     }
 
@@ -43,10 +44,6 @@ public class TorneoVoley {
         this.llaves.add(partido);
     }
 
-    public ArrayList<Equipo> getEquipos() {
-        return equipos;
-    }
-
     public ArrayList<PartidoVoley> getLlaves() {
         return llaves;
     }
@@ -62,6 +59,18 @@ public class TorneoVoley {
             }
         }
         return null;
+    }
+
+    public String obtenerEquiposTexto() {
+        if (equipos.size() == 0) {
+            return "No hay equipos registrados";
+        }
+        String texto = "Nombre\t\tRanking\tFuerza\n";
+        for (int i = 0; i < equipos.size(); i++) {
+            Equipo eq = equipos.get(i);
+            texto += eq.getNombre() + "\t\t" + eq.getRanking() + "\t" + eq.getFuerza() + "\n";
+        }
+        return texto;
     }
 
     public boolean generarLlavesAleatorias() {
@@ -85,11 +94,24 @@ public class TorneoVoley {
         return true;
     }
 
-    public void guardarArchivo() {
-        File carpeta = new File("datos");
-        if (!carpeta.exists()) {
-            carpeta.mkdir();
+    public String obtenerLlavesTexto() {
+        if (llaves.size() == 0) {
+            return "No hay llaves generadas.";
         }
+        String texto = "N°\tEnfrentamiento\t\tSets\tGanador\n";
+        for (int i = 0; i < llaves.size(); i++) {
+            PartidoVoley p = llaves.get(i);
+            String ganador = "Pendiente";
+            if (p.getGanador() != null) {
+                ganador = p.getGanador().getNombre();
+            }
+            texto += (i + 1) + "\t" + p.getEquipoA().getNombre() + " vs " + p.getEquipoB().getNombre()
+                    + "\t\t" + p.getSetsGanadosA() + " - " + p.getSetsGanadosB() + "\t" + ganador + "\n";
+        }
+        return texto;
+    }
+
+    public void guardarArchivo() {
         try {
             PrintWriter fileOut = new PrintWriter(rutaArchivo);
             for (int i = 0; i < equipos.size(); i++) {
@@ -100,15 +122,11 @@ public class TorneoVoley {
             }
             fileOut.close();
         } catch (FileNotFoundException e) {
-            System.out.println("Error al guardar: " + e.getMessage());
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
     public void cargarArchivo() {
-        File archivo = new File(rutaArchivo);
-        if (!archivo.exists()) {
-            return;
-        }
         try {
             Scanner fileIn = new Scanner(new FileReader(rutaArchivo));
             while (fileIn.hasNextLine()) {
@@ -125,7 +143,7 @@ public class TorneoVoley {
             }
             fileIn.close();
         } catch (FileNotFoundException e) {
-            System.out.println("Error al leer: " + e.getMessage());
+            System.out.println("Archivo no encontrado, se creará uno nuevo al guardar");
         } catch (NumberFormatException e) {
             System.out.println("Error de formato: " + e.getMessage());
         }

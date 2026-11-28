@@ -1,77 +1,101 @@
 package view.voley;
 import javax.swing.*;
-import javax.swing.border.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
-import java.util.ArrayList;
 import controller.VoleyController;
 
 public class VentanaVoley extends JFrame {
-    private static final int ANCHO = 900;
-    private static final int ALTO = 580;
+    private static final int ANCHO = 820;
+    private static final int ALTO = 520;
     private VoleyController controller;
+
+    private JButton btnNavInicio;
+    private JButton btnNavEquipos;
+    private JButton btnNavLlaves;
+    private JButton btnNavPartidos;
+
+    private JPanel panelCentro;
+    private JPanel panelInicio;
+    private JPanel panelEquipos;
+    private JPanel panelLlaves;
+    private JPanel panelPartidos;
 
     private JTextField txtNombre;
     private JTextField txtRanking;
     private JTextField txtFuerza;
     private JButton btnRegistrar;
     private JButton btnBuscar;
-    private DefaultTableModel modeloEquipos;
-    private JTable tablaEquipos;
+    private JTextArea areaEquipos;
 
     private JButton btnGenerarLlaves;
     private JButton btnGuardar;
-    private DefaultTableModel modeloLlaves;
-    private JTable tablaLlaves;
+    private JTextArea areaLlaves;
 
     private JTextField txtNumPartido;
     private JTextField txtSetsA;
     private JTextField txtSetsB;
     private JButton btnRegistrarMarcador;
-    private DefaultTableModel modeloPartidos;
-    private JTable tablaPartidos;
+    private JTextArea areaPartidos;
 
     private JLabel lblEstado;
 
     public VentanaVoley() {
         this.controller = new VoleyController();
-        setTitle("Torneo de Vóley - Java Swing / POO");
+        setTitle("Torneo de Vóley");
         setSize(ANCHO, ALTO);
         setLayout(new BorderLayout());
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         createContents();
-        actualizarTablaEquipos();
+        areaEquipos.setText(controller.verEquipos());
         setVisible(true);
     }
 
     private void createContents() {
-        JPanel panelTitulo = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 12));
-        panelTitulo.setBackground(Color.WHITE);
-        JLabel lblTitulo = new JLabel("TORNEO DE VÓLEY  |  Gestión de campeonato");
-        lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 20));
-        lblTitulo.setForeground(new Color(20, 45, 90));
-        panelTitulo.add(lblTitulo);
-        add(panelTitulo, BorderLayout.NORTH);
+        JPanel panelEncabezado = new JPanel(new BorderLayout());
 
-        JTabbedPane pestanas = new JTabbedPane();
-        pestanas.addTab("Inicio", crearPanelInicio());
-        pestanas.addTab("Equipos", crearPanelEquipos());
-        pestanas.addTab("Llaves", crearPanelLlaves());
-        pestanas.addTab("Partidos", crearPanelPartidos());
-        pestanas.setSelectedIndex(1);
-        add(pestanas, BorderLayout.CENTER);
+        JPanel panelTitulo = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        panelTitulo.setBackground(Color.WHITE);
+        JLabel lblTitulo = new JLabel("TORNEO DE VÓLEY （￣︶￣）↗");
+        lblTitulo.setForeground(Color.BLUE);
+        panelTitulo.add(lblTitulo);
+
+        JPanel panelMenu = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        panelMenu.setBackground(Color.LIGHT_GRAY);
+        btnNavInicio = new JButton("Inicio");
+        btnNavEquipos = new JButton("Equipos");
+        btnNavLlaves = new JButton("Llaves");
+        btnNavPartidos = new JButton("Partidos");
+        panelMenu.add(btnNavInicio);
+        panelMenu.add(btnNavEquipos);
+        panelMenu.add(btnNavLlaves);
+        panelMenu.add(btnNavPartidos);
+
+        panelEncabezado.add(panelTitulo, BorderLayout.NORTH);
+        panelEncabezado.add(panelMenu, BorderLayout.SOUTH);
+        add(panelEncabezado, BorderLayout.NORTH);
+
+        crearPanelInicio();
+        crearPanelEquipos();
+        crearPanelLlaves();
+        crearPanelPartidos();
+
+        panelCentro = new JPanel(new BorderLayout());
+        panelCentro.add(panelEquipos, BorderLayout.CENTER);
+        add(panelCentro, BorderLayout.CENTER);
 
         JPanel panelInferior = new JPanel(new BorderLayout());
-        panelInferior.setBorder(new EmptyBorder(6, 12, 6, 12));
+        panelInferior.setBackground(Color.LIGHT_GRAY);
         lblEstado = new JLabel("Sistema listo");
-        JLabel lblArchivo = new JLabel("Los datos se guardan localmente en " + controller.getRutaArchivo());
-        lblArchivo.setForeground(Color.GRAY);
+        JLabel lblArchivo = new JLabel("Datos guardados en " + controller.getRutaArchivo());
         panelInferior.add(lblEstado, BorderLayout.WEST);
         panelInferior.add(lblArchivo, BorderLayout.EAST);
         add(panelInferior, BorderLayout.SOUTH);
 
         Listener oyente = new Listener();
+        btnNavInicio.addActionListener(oyente);
+        btnNavEquipos.addActionListener(oyente);
+        btnNavLlaves.addActionListener(oyente);
+        btnNavPartidos.addActionListener(oyente);
         btnRegistrar.addActionListener(oyente);
         btnBuscar.addActionListener(oyente);
         btnGenerarLlaves.addActionListener(oyente);
@@ -79,29 +103,24 @@ public class VentanaVoley extends JFrame {
         btnRegistrarMarcador.addActionListener(oyente);
     }
 
-    private JPanel crearPanelInicio() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(new EmptyBorder(30, 30, 30, 30));
-        JLabel lblInfo = new JLabel("Bienvenido al sistema de gestión del Torneo de Vóley UNSA 2026.");
-        lblInfo.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        panel.add(lblInfo, BorderLayout.NORTH);
-        return panel;
+    private void crearPanelInicio() {
+        panelInicio = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        panelInicio.add(new JLabel("Bienvenido al sistema de gestión del Torneo de Vóley UNSA"));
     }
 
-    private JPanel crearPanelEquipos() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(new EmptyBorder(12, 12, 12, 12));
+    private void crearPanelEquipos() {
+        panelEquipos = new JPanel(new BorderLayout(10, 10));
 
         JPanel panelForm = new JPanel(new GridLayout(4, 2, 10, 8));
-        panelForm.add(new JLabel("Nombre del equipo"));
+        panelForm.add(new JLabel("Nombre del equipo:"));
         txtNombre = new JTextField();
         panelForm.add(txtNombre);
 
-        panelForm.add(new JLabel("Ranking"));
+        panelForm.add(new JLabel("Ranking:"));
         txtRanking = new JTextField();
         panelForm.add(txtRanking);
 
-        panelForm.add(new JLabel("Nivel de fuerza"));
+        panelForm.add(new JLabel("Nivel de fuerza:"));
         txtFuerza = new JTextField();
         panelForm.add(txtFuerza);
 
@@ -110,21 +129,18 @@ public class VentanaVoley extends JFrame {
         panelForm.add(btnRegistrar);
         panelForm.add(btnBuscar);
 
-        JPanel panelTabla = new JPanel(new BorderLayout());
-        panelTabla.setBorder(new TitledBorder("Registros"));
-        String[] columnas = {"Nombre", "Ranking", "Fuerza"};
-        modeloEquipos = new DefaultTableModel(columnas, 0);
-        tablaEquipos = new JTable(modeloEquipos);
-        panelTabla.add(new JScrollPane(tablaEquipos), BorderLayout.CENTER);
+        JPanel panelRegistros = new JPanel(new BorderLayout());
+        panelRegistros.add(new JLabel("Registros:"), BorderLayout.NORTH);
+        areaEquipos = new JTextArea();
+        areaEquipos.setEditable(false);
+        panelRegistros.add(areaEquipos, BorderLayout.CENTER);
 
-        panel.add(panelForm, BorderLayout.NORTH);
-        panel.add(panelTabla, BorderLayout.CENTER);
-        return panel;
+        panelEquipos.add(panelForm, BorderLayout.NORTH);
+        panelEquipos.add(panelRegistros, BorderLayout.CENTER);
     }
 
-    private JPanel crearPanelLlaves() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(new EmptyBorder(12, 12, 12, 12));
+    private void crearPanelLlaves() {
+        panelLlaves = new JPanel(new BorderLayout(10, 10));
 
         JPanel panelBotones = new JPanel(new GridLayout(1, 2, 10, 8));
         btnGenerarLlaves = new JButton("Generar llaves (Aleatorio)");
@@ -132,32 +148,29 @@ public class VentanaVoley extends JFrame {
         panelBotones.add(btnGenerarLlaves);
         panelBotones.add(btnGuardar);
 
-        JPanel panelTabla = new JPanel(new BorderLayout());
-        panelTabla.setBorder(new TitledBorder("Llaves generadas"));
-        String[] columnas = {"N°", "Equipo A", "Equipo B", "Sets", "Ganador"};
-        modeloLlaves = new DefaultTableModel(columnas, 0);
-        tablaLlaves = new JTable(modeloLlaves);
-        panelTabla.add(new JScrollPane(tablaLlaves), BorderLayout.CENTER);
+        JPanel panelRegistros = new JPanel(new BorderLayout());
+        panelRegistros.add(new JLabel("Llaves generadas:"), BorderLayout.NORTH);
+        areaLlaves = new JTextArea();
+        areaLlaves.setEditable(false);
+        panelRegistros.add(areaLlaves, BorderLayout.CENTER);
 
-        panel.add(panelBotones, BorderLayout.NORTH);
-        panel.add(panelTabla, BorderLayout.CENTER);
-        return panel;
+        panelLlaves.add(panelBotones, BorderLayout.NORTH);
+        panelLlaves.add(panelRegistros, BorderLayout.CENTER);
     }
 
-    private JPanel crearPanelPartidos() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(new EmptyBorder(12, 12, 12, 12));
+    private void crearPanelPartidos() {
+        panelPartidos = new JPanel(new BorderLayout(10, 10));
 
         JPanel panelForm = new JPanel(new GridLayout(4, 2, 10, 8));
-        panelForm.add(new JLabel("N° de partido (ver pestaña Llaves)"));
+        panelForm.add(new JLabel("N° de partido (ver Llaves):"));
         txtNumPartido = new JTextField();
         panelForm.add(txtNumPartido);
 
-        panelForm.add(new JLabel("Sets Equipo A (0 - 3)"));
+        panelForm.add(new JLabel("Sets Equipo A (0 - 3):"));
         txtSetsA = new JTextField();
         panelForm.add(txtSetsA);
 
-        panelForm.add(new JLabel("Sets Equipo B (0 - 3)"));
+        panelForm.add(new JLabel("Sets Equipo B (0 - 3):"));
         txtSetsB = new JTextField();
         panelForm.add(txtSetsB);
 
@@ -165,39 +178,37 @@ public class VentanaVoley extends JFrame {
         panelForm.add(btnRegistrarMarcador);
         panelForm.add(new JLabel(""));
 
-        JPanel panelTabla = new JPanel(new BorderLayout());
-        panelTabla.setBorder(new TitledBorder("Resultados de partidos"));
-        String[] columnas = {"N°", "Equipo A", "Equipo B", "Sets", "Ganador"};
-        modeloPartidos = new DefaultTableModel(columnas, 0);
-        tablaPartidos = new JTable(modeloPartidos);
-        panelTabla.add(new JScrollPane(tablaPartidos), BorderLayout.CENTER);
+        JPanel panelRegistros = new JPanel(new BorderLayout());
+        panelRegistros.add(new JLabel("Resultados de partidos:"), BorderLayout.NORTH);
+        areaPartidos = new JTextArea();
+        areaPartidos.setEditable(false);
+        panelRegistros.add(areaPartidos, BorderLayout.CENTER);
 
-        panel.add(panelForm, BorderLayout.NORTH);
-        panel.add(panelTabla, BorderLayout.CENTER);
-        return panel;
+        panelPartidos.add(panelForm, BorderLayout.NORTH);
+        panelPartidos.add(panelRegistros, BorderLayout.CENTER);
     }
 
-    private void actualizarTablaEquipos() {
-        modeloEquipos.setRowCount(0);
-        ArrayList<String[]> filas = controller.obtenerFilasEquipos();
-        for (int i = 0; i < filas.size(); i++) {
-            modeloEquipos.addRow(filas.get(i));
-        }
-    }
-
-    private void actualizarTablasLlaves() {
-        modeloLlaves.setRowCount(0);
-        modeloPartidos.setRowCount(0);
-        ArrayList<String[]> filas = controller.obtenerFilasLlaves();
-        for (int i = 0; i < filas.size(); i++) {
-            modeloLlaves.addRow(filas.get(i));
-            modeloPartidos.addRow(filas.get(i));
-        }
+    private void cambiarPanel(JPanel nuevoPanel) {
+        panelCentro.removeAll();
+        panelCentro.add(nuevoPanel, BorderLayout.CENTER);
+        panelCentro.revalidate();
+        panelCentro.repaint();
     }
 
     private class Listener implements ActionListener {
         public void actionPerformed(ActionEvent e) {
-            if (e.getSource() == btnRegistrar) {
+            if (e.getSource() == btnNavInicio) {
+                cambiarPanel(panelInicio);
+            } else if (e.getSource() == btnNavEquipos) {
+                areaEquipos.setText(controller.verEquipos());
+                cambiarPanel(panelEquipos);
+            } else if (e.getSource() == btnNavLlaves) {
+                areaLlaves.setText(controller.verLlaves());
+                cambiarPanel(panelLlaves);
+            } else if (e.getSource() == btnNavPartidos) {
+                areaPartidos.setText(controller.verLlaves());
+                cambiarPanel(panelPartidos);
+            } else if (e.getSource() == btnRegistrar) {
                 String res = controller.registrarEquipo(
                     txtNombre.getText(),
                     txtRanking.getText(),
@@ -207,9 +218,9 @@ public class VentanaVoley extends JFrame {
                     txtNombre.setText("");
                     txtRanking.setText("");
                     txtFuerza.setText("");
-                    actualizarTablaEquipos();
+                    areaEquipos.setText(controller.verEquipos());
                     lblEstado.setText("Equipo registrado y guardado en archivo");
-                    JOptionPane.showMessageDialog(null, "Equipo registrado con éxito.");
+                    JOptionPane.showMessageDialog(null, "Equipo registrado con éxito");
                 } else {
                     JOptionPane.showMessageDialog(null, res);
                 }
@@ -219,7 +230,8 @@ public class VentanaVoley extends JFrame {
             } else if (e.getSource() == btnGenerarLlaves) {
                 String res = controller.generarLlaves();
                 if (res.equals("OK")) {
-                    actualizarTablasLlaves();
+                    areaLlaves.setText(controller.verLlaves());
+                    areaPartidos.setText(controller.verLlaves());
                     lblEstado.setText("Llaves generadas correctamente");
                 } else {
                     JOptionPane.showMessageDialog(null, res);
@@ -238,9 +250,10 @@ public class VentanaVoley extends JFrame {
                     txtNumPartido.setText("");
                     txtSetsA.setText("");
                     txtSetsB.setText("");
-                    actualizarTablasLlaves();
+                    areaLlaves.setText(controller.verLlaves());
+                    areaPartidos.setText(controller.verLlaves());
                     lblEstado.setText("Marcador actualizado");
-                    JOptionPane.showMessageDialog(null, "Marcador registrado con éxito.");
+                    JOptionPane.showMessageDialog(null, "Marcador registrado con éxito");
                 } else {
                     JOptionPane.showMessageDialog(null, res);
                 }
