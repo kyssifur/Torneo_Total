@@ -30,6 +30,17 @@ public class TorneoTenisDeMesa {
         this.ranking = new Ranking();
     }
 
+    public static TorneoTenisDeMesa restaurar(String nombre, List<JugadorTT> jugadores, List<List<JugadorTT>> grupos,
+                                              List<PartidoTT> partidosGrupo, CuadroEliminatorio cuadro) {
+        TorneoTenisDeMesa torneo = new TorneoTenisDeMesa(nombre);
+        torneo.jugadores.addAll(jugadores);
+        for (List<JugadorTT> grupo : grupos) torneo.grupos.add(new ArrayList<>(grupo));
+        torneo.partidosGrupo.addAll(partidosGrupo);
+        torneo.cuadro = cuadro;
+        torneo.ranking.calcular(torneo.jugadores);
+        return torneo;
+    }
+
     // ------------------------------------------------------------------ jugadores
     public void registrarJugador(JugadorTT jugador) {
         if (!grupos.isEmpty()) {

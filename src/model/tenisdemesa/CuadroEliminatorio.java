@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class CuadroEliminatorio {
     private final List<List<Cruce>> rondas = new ArrayList<>();
@@ -20,6 +21,36 @@ public class CuadroEliminatorio {
         for (Clasificado c : clasificados) origen.put(c.getJugador(), c);
         actualizar();
     }
+
+    private CuadroEliminatorio() {}
+
+    /** Reconstruye un cuadro guardado respetando el sorteo original. */
+    public static CuadroEliminatorio restaurar(List<List<Cruce>> rondasGuardadas, List<Clasificado> clasificados) {
+        if (rondasGuardadas.isEmpty()) {
+            throw new IllegalArgumentException("El cuadro no tiene rondas.");
+        }
+        for (int r = 0; r < rondasGuardadas.size(); r++) {
+            if (rondasGuardadas.get(r).size() != 1 << (rondasGuardadas.size() - 1 - r)) {
+                throw new IllegalArgumentException("El cuadro está incompleto en la ronda " + (r + 1) + ".");
+            }
+        }
+        for (int r = 1; r < rondasGuardadas.size(); r++) {
+            List<Cruce> previa = rondasGuardadas.get(r - 1);
+            for (int i = 0; i < rondasGuardadas.get(r).size(); i++) {
+                Cruce cruce = rondasGuardadas.get(r).get(i);
+                if (!Objects.equals(cruce.getJugadorA(), previa.get(2 * i).getGanador())
+                        || !Objects.equals(cruce.getJugadorB(), previa.get(2 * i + 1).getGanador())) {
+                    throw new IllegalArgumentException("Los ganadores no coinciden con la ronda siguiente.");
+                }
+            }
+        }
+        CuadroEliminatorio cuadro = new CuadroEliminatorio();
+        for (List<Cruce> ronda : rondasGuardadas) cuadro.rondas.add(new ArrayList<>(ronda));
+        for (Clasificado c : clasificados) cuadro.origen.put(c.getJugador(), c);
+        return cuadro;
+    }
+
+    public List<Clasificado> getClasificados() { return new ArrayList<>(origen.values()); }
 
     /** Pasa los ganadores de cada ronda a la siguiente y crea los partidos que ya tienen a sus dos jugadores. */
     public void actualizar() {

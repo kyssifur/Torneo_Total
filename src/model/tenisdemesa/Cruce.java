@@ -17,6 +17,22 @@ public class Cruce {
     static Cruce enfrentamiento(JugadorTT a, JugadorTT b) { return new Cruce(false, a, b); }
     static Cruce porDefinir() { return new Cruce(false, null, null); }
 
+    public static Cruce restaurarBye(JugadorTT jugador) {
+        if (jugador == null) throw new IllegalArgumentException("Un BYE necesita un jugador.");
+        return conBye(jugador);
+    }
+
+    public static Cruce restaurar(JugadorTT a, JugadorTT b, PartidoTT partido) {
+        if ((partido == null) == (a != null && b != null)) {
+            throw new IllegalArgumentException("Un cruce tiene partido solo cuando están sus dos jugadores.");
+        }
+        Cruce cruce = porDefinir();
+        cruce.jugadorA = a;
+        cruce.jugadorB = b;
+        cruce.partido = partido;
+        return cruce;
+    }
+
     void asignar(JugadorTT a, JugadorTT b) {
         if (bye || partido != null) return;
         this.jugadorA = a;

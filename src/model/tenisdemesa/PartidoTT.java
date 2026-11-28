@@ -29,6 +29,27 @@ public class PartidoTT {
         this.jugadorB = jugadorB;
     }
 
+    private PartidoTT(int idPartido, JugadorTT jugadorA, JugadorTT jugadorB) {
+        if (jugadorA.equals(jugadorB)) {
+            throw new IllegalArgumentException("Un jugador no puede jugar contra sí mismo.");
+        }
+        this.idPartido = idPartido;
+        this.jugadorA = jugadorA;
+        this.jugadorB = jugadorB;
+        contador = Math.max(contador, idPartido);
+    }
+
+    /** Reconstruye un partido guardado sin volver a sumar puntos de ranking. */
+    public static PartidoTT restaurar(int idPartido, JugadorTT a, JugadorTT b,
+                                      boolean jugado, int setsA, int setsB) {
+        PartidoTT partido = new PartidoTT(idPartido, a, b);
+        if (jugado) {
+            partido.registrarMarcador(setsA, setsB);
+            partido.puntosAplicados = true;
+        }
+        return partido;
+    }
+
     /** Registra el marcador final en sets y determina el ganador. */
     public void registrarMarcador(int setsA, int setsB) {
         if (ganador != null) {

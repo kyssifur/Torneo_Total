@@ -1,8 +1,5 @@
 package view.tenisdemesa;
 
-import model.tenisdemesa.Clasificado;
-import model.tenisdemesa.CuadroEliminatorio;
-import model.tenisdemesa.JugadorTT;
 import model.tenisdemesa.PartidoTT;
 import model.tenisdemesa.TorneoTenisDeMesa;
 
@@ -10,9 +7,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.List;
 
-/** Pestaña 3: sorteo de llaves, cuadro de eliminación directa y registro de resultados. */
+/** Pestaña 3: sorteo de llaves, cuadro de eliminación directa y registro de resultados de la ronda. */
 public class PanelLlaves extends JPanel {
     private final VentanaPrincipal app;
     private final LlavesDibujo dibujo = new LlavesDibujo();
@@ -31,17 +27,23 @@ public class PanelLlaves extends JPanel {
         setBackground(Estilo.FONDO);
         setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
+        // ---- barra superior
         lblEstado.setFont(Estilo.NEGRITA);
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        botones.setOpaque(false);
+        botones.add(btnSorteo);
         barraEstado.add(lblEstado, BorderLayout.CENTER);
-        barraEstado.add(btnSorteo, BorderLayout.EAST);
+        barraEstado.add(botones, BorderLayout.EAST);
         add(barraEstado, BorderLayout.NORTH);
 
+        // ---- cuadro de llaves
         JScrollPane scroll = new JScrollPane(dibujo);
         scroll.setBorder(BorderFactory.createLineBorder(Estilo.BORDE));
         scroll.getVerticalScrollBar().setUnitIncrement(18);
         scroll.getHorizontalScrollBar().setUnitIncrement(18);
         add(scroll, BorderLayout.CENTER);
 
+        // ---- partidos pendientes de la ronda
         JPanel derecha = Estilo.tarjeta(new BorderLayout(0, 10));
         derecha.setPreferredSize(new Dimension(280, 0));
         derecha.add(lblPendientes, BorderLayout.NORTH);
@@ -58,7 +60,6 @@ public class PanelLlaves extends JPanel {
             }
         });
         derecha.add(new JScrollPane(listaPendientes), BorderLayout.CENTER);
-
         JLabel ayuda = new JLabel("<html>También puedes hacer clic en un partido del cuadro (borde naranja).</html>");
         ayuda.setFont(Estilo.NORMAL);
         ayuda.setForeground(Estilo.GRIS);
@@ -69,14 +70,15 @@ public class PanelLlaves extends JPanel {
         derecha.add(sur, BorderLayout.SOUTH);
         add(derecha, BorderLayout.EAST);
 
+        // ---- acciones
         dibujo.setAlSeleccionar(app::registrarResultado);
         btnRegistrar.addActionListener(e -> registrarSeleccionado());
-        btnSorteo.addActionListener(e -> realizarSorteo());
         listaPendientes.addMouseListener(new MouseAdapter() {
             @Override public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) registrarSeleccionado();
             }
         });
+        btnSorteo.addActionListener(e -> realizarSorteo());
     }
 
     private void registrarSeleccionado() {
@@ -86,35 +88,19 @@ public class PanelLlaves extends JPanel {
     }
 
     private void realizarSorteo() {
-        CuadroEliminatorio cuadro;
+        TorneoTenisDeMesa t = app.getTorneo();
         try {
-            cuadro = app.getController().realizarSorteo();
+            app.getControlador().realizarSorteo();
         } catch (IllegalStateException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "No se puede hacer el sorteo",
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
         app.refrescarTodo();
-        JOptionPane.showMessageDialog(this, resumenSorteo(cuadro), "Sorteo de llaves",
-            JOptionPane.INFORMATION_MESSAGE);
-    }
-
-    private String resumenSorteo(CuadroEliminatorio cuadro) {
-        List<JugadorTT> byes = cuadro.getByes();
-        int partidosIniciales = cuadro.getTamano() / 2 - byes.size();
-        StringBuilder sb = new StringBuilder();
-        sb.append("Sorteo realizado.\n")
-          .append("Clasificaron ").append(cuadro.getTotalClasificados()).append(" jugadores.\n")
-          .append("Cuadro de ").append(cuadro.getTamano()).append(" posiciones.\n")
-          .append("Partidos de la primera ronda: ").append(partidosIniciales).append(".");
-        if (!byes.isEmpty()) {
-            sb.append("\n\nPasan directo (BYE):");
-            for (JugadorTT j : byes) {
-                Clasificado origen = cuadro.getOrigen(j);
-                sb.append("\n  • ").append(j.getNombre()).append(" (").append(origen.getEtiqueta()).append(")");
-            }
-        }
-        return sb.toString();
+        JOptionPane.showMessageDialog(this,
+            "Sorteo realizado.\nClasificaron " + t.getCuadro().getTotalClasificados() + " jugadores (2 por grupo).\n"
+            + "Partidos disponibles: " + t.partidosPendientesLlaves().size() + ".",
+            "Sorteo de llaves", JOptionPane.INFORMATION_MESSAGE);
     }
 
     public void refrescar() {
@@ -123,7 +109,7 @@ public class PanelLlaves extends JPanel {
         boolean hayLlaves = t.hayLlaves();
         int pendientesGrupo = t.partidosPendientesGrupo().size();
 
-        dibujo.mostrar(t.getCuadro());
+        dibujo.mostrar(t);
         modeloPendientes.clear();
         for (PartidoTT p : t.partidosPendientesLlaves()) modeloPendientes.addElement(p);
         if (!modeloPendientes.isEmpty()) listaPendientes.setSelectedIndex(0);
@@ -144,7 +130,7 @@ public class PanelLlaves extends JPanel {
         } else if (!hayLlaves) {
             lblEstado.setText("Fase de grupos terminada. Pulsa «Realizar sorteo» para armar las llaves.");
         } else {
-            lblEstado.setText("Eliminatorias en curso: " + modeloPendientes.size() + " partido(s) listo(s) para jugar.");
+            lblEstado.setText("Llaves en juego: " + modeloPendientes.size() + " partido(s) por jugar.");
         }
     }
 }
