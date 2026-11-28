@@ -74,6 +74,9 @@ public class VentanaVoley extends JFrame {
         Listener oyente = new Listener();
         btnRegistrar.addActionListener(oyente);
         btnBuscar.addActionListener(oyente);
+        btnGenerarLlaves.addActionListener(oyente);
+        btnGuardar.addActionListener(oyente);
+        btnRegistrarMarcador.addActionListener(oyente);
     }
 
     private JPanel crearPanelInicio() {
@@ -182,6 +185,16 @@ public class VentanaVoley extends JFrame {
         }
     }
 
+    private void actualizarTablasLlaves() {
+        modeloLlaves.setRowCount(0);
+        modeloPartidos.setRowCount(0);
+        ArrayList<String[]> filas = controller.obtenerFilasLlaves();
+        for (int i = 0; i < filas.size(); i++) {
+            modeloLlaves.addRow(filas.get(i));
+            modeloPartidos.addRow(filas.get(i));
+        }
+    }
+
     private class Listener implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             if (e.getSource() == btnRegistrar) {
@@ -195,7 +208,7 @@ public class VentanaVoley extends JFrame {
                     txtRanking.setText("");
                     txtFuerza.setText("");
                     actualizarTablaEquipos();
-                    lblEstado.setText("Equipo registrado");
+                    lblEstado.setText("Equipo registrado y guardado en archivo");
                     JOptionPane.showMessageDialog(null, "Equipo registrado con éxito.");
                 } else {
                     JOptionPane.showMessageDialog(null, res);
@@ -203,6 +216,34 @@ public class VentanaVoley extends JFrame {
             } else if (e.getSource() == btnBuscar) {
                 String res = controller.buscarEquipo(txtNombre.getText());
                 JOptionPane.showMessageDialog(null, res);
+            } else if (e.getSource() == btnGenerarLlaves) {
+                String res = controller.generarLlaves();
+                if (res.equals("OK")) {
+                    actualizarTablasLlaves();
+                    lblEstado.setText("Llaves generadas correctamente");
+                } else {
+                    JOptionPane.showMessageDialog(null, res);
+                }
+            } else if (e.getSource() == btnGuardar) {
+                controller.guardarDatos();
+                lblEstado.setText("Datos guardados en " + controller.getRutaArchivo());
+                JOptionPane.showMessageDialog(null, "Datos guardados correctamente.");
+            } else if (e.getSource() == btnRegistrarMarcador) {
+                String res = controller.registrarMarcador(
+                    txtNumPartido.getText(),
+                    txtSetsA.getText(),
+                    txtSetsB.getText()
+                );
+                if (res.equals("OK")) {
+                    txtNumPartido.setText("");
+                    txtSetsA.setText("");
+                    txtSetsB.setText("");
+                    actualizarTablasLlaves();
+                    lblEstado.setText("Marcador actualizado");
+                    JOptionPane.showMessageDialog(null, "Marcador registrado con éxito.");
+                } else {
+                    JOptionPane.showMessageDialog(null, res);
+                }
             }
         }
     }
