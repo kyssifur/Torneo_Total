@@ -189,13 +189,13 @@ public class Interfaz extends JFrame {
         });
 
         btnGuardar.addActionListener(e -> {
-            String resultado = controller.guardarDatosLocales("torneo_basquet.dat");
+            String resultado = controller.guardarDatosLocales();
             areaResultados.append(resultado + "\n");
             JOptionPane.showMessageDialog(null, resultado);
         });
 
         btnCargar.addActionListener(e -> {
-            String resultado = controller.cargarDatosLocales("torneo_basquet.dat");
+            String resultado = controller.cargarDatosLocales();
             areaResultados.append("\n" + resultado + "\n");
             areaResultados.append(controller.obtenerEquiposTexto());
             areaResultados.append(controller.obtenerLlavesActualesTexto());

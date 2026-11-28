@@ -2,13 +2,12 @@ package controller;
 
 import model.*;
 import model.basquet.*;
+import persistencia.Repositorio;
+import persistencia.RepositorioBasquetArchivo;
 
-import java.io.*;
 import java.util.ArrayList;
 
-public class BasquetController implements Serializable {
-    private static final long serialVersionUID = 1L;
-
+public class BasquetController {
     private TorneoBasquet torneo;
     private ArrayList<Jugador> bolsaJugadores;
 
@@ -75,26 +74,22 @@ public class BasquetController implements Serializable {
         return sb.toString();
     }
 
-    public String guardarDatosLocales(String rutaArchivo) {
-        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(rutaArchivo))) {
-            oos.writeObject(this);
-            return "✔ Datos guardados localmente con éxito en " + rutaArchivo;
-        } catch (IOException e) {
+    public String guardarDatosLocales() {
+        try {
+            Repositorio repo = new RepositorioBasquetArchivo(torneo, bolsaJugadores);
+            repo.guardar();
+            return "✔ Datos y bolsa de jugadores guardados localmente en CSV (carpeta datos/basquet)";
+        } catch (Exception e) {
             return "❌ Error al guardar los datos: " + e.getMessage();
         }
     }
 
-    public String cargarDatosLocales(String rutaArchivo) {
-        File archivo = new File(rutaArchivo);
-        if (!archivo.exists()) {
-            return "- No se encontró ningún archivo de guardado previo.";
-        }
-        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(rutaArchivo))) {
-            BasquetController cargado = (BasquetController) ois.readObject();
-            this.torneo = cargado.torneo;
-            this.bolsaJugadores = cargado.bolsaJugadores;
-            return "✔ Datos cargados con éxito desde " + rutaArchivo;
-        } catch (IOException | ClassNotFoundException e) {
+    public String cargarDatosLocales() {
+        try {
+            Repositorio repo = new RepositorioBasquetArchivo(torneo, bolsaJugadores);
+            repo.cargar();
+            return "✔ Datos y bolsa de jugadores cargados con éxito desde la carpeta datos/basquet";
+        } catch (Exception e) {
             return "❌ Error al cargar los datos: " + e.getMessage();
         }
     }
