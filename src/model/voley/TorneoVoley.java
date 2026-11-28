@@ -1,5 +1,7 @@
 package model.voley;
-import java.util.*;
+import java.io.*;
+import java.util.ArrayList;
+import java.util.Scanner;
 import model.Equipo;
 import model.Grupo;
 import model.Jugador;
@@ -9,12 +11,14 @@ public class TorneoVoley {
     private ArrayList<Equipo> equipos;
     private ArrayList<Grupo> grupos;
     private ArrayList<PartidoVoley> llaves;
+    private String rutaArchivo;
 
     public TorneoVoley(String nombre) {
         this.nombre = nombre;
         this.equipos = new ArrayList<Equipo>();
         this.grupos = new ArrayList<Grupo>();
         this.llaves = new ArrayList<PartidoVoley>();
+        this.rutaArchivo = "datos/voley.txt";
     }
 
     public void registrarEquipoExistente(Equipo eq) {
@@ -45,6 +49,10 @@ public class TorneoVoley {
         return llaves;
     }
 
+    public String getRutaArchivo() {
+        return rutaArchivo;
+    }
+
     public Equipo buscarEquipoPorNombre(String nombreBuscado) {
         for (int i = 0; i < equipos.size(); i++) {
             if (equipos.get(i).getNombre().equalsIgnoreCase(nombreBuscado)) {
@@ -73,5 +81,35 @@ public class TorneoVoley {
             this.llaves.add(partido);
         }
         return true;
+    }
+
+    public void guardarArchivo() {
+        try {
+            PrintWriter fileOut = new PrintWriter(rutaArchivo);
+            for (int i = 0; i < equipos.size(); i++) {
+                Equipo eq = equipos.get(i);
+                fileOut.println(eq.getNombre());
+                fileOut.println(eq.getRanking());
+                fileOut.println(eq.getFuerza());
+            }
+            fileOut.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Error al guardar: " + e.getMessage());
+        }
+    }
+
+    public void cargarArchivo() {
+        try {
+            Scanner fileIn = new Scanner(new FileReader(rutaArchivo));
+            while (fileIn.hasNextLine()) {
+                String nombreEq = fileIn.nextLine();
+                int ranking = Integer.parseInt(fileIn.nextLine());
+                int fuerza = Integer.parseInt(fileIn.nextLine());
+                this.equipos.add(new Equipo(nombreEq, ranking, fuerza));
+            }
+            fileIn.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Error al leer: " + e.getMessage());
+        }
     }
 }
