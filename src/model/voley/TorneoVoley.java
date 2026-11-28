@@ -1,5 +1,5 @@
 package model.voley;
-import java.util.ArrayList;
+import java.util.*;
 import model.Equipo;
 import model.Grupo;
 import model.Jugador;
@@ -37,23 +37,27 @@ public class TorneoVoley {
         this.llaves.add(partido);
     }
 
-    public String obtenerEquiposTexto() {
-        if (equipos.size() == 0) {
-            return "No hay equipos registrados";
-        }
-        String texto = "Equipos Inscritos \n";
-        for (int i = 0; i < equipos.size(); i++) {
-            Equipo eq = equipos.get(i);
-            texto += "- " + eq.getNombre() + " Ranking: " + eq.getRanking() + " Fuerza: " + eq.getFuerza() + "\n";
-        }
-        return texto;
+    public ArrayList<Equipo> getEquipos() {
+        return equipos;
     }
 
-    public String crearLlavesAleatoriasTexto() {
-        if (equipos.size() < 2) {
-            return "Se necesitan al menos 2 equipos para crear llaves";
+    public ArrayList<PartidoVoley> getLlaves() {
+        return llaves;
+    }
+
+    public Equipo buscarEquipoPorNombre(String nombreBuscado) {
+        for (int i = 0; i < equipos.size(); i++) {
+            if (equipos.get(i).getNombre().equalsIgnoreCase(nombreBuscado)) {
+                return equipos.get(i);
+            }
         }
-        String texto = "Llaves Generadas \n";
+        return null;
+    }
+
+    public boolean generarLlavesAleatorias() {
+        if (equipos.size() < 2) {
+            return false;
+        }
         ArrayList<Equipo> copia = new ArrayList<Equipo>();
         for (int i = 0; i < equipos.size(); i++) {
             copia.add(equipos.get(i));
@@ -67,8 +71,7 @@ public class TorneoVoley {
             Equipo eqB = copia.remove(idxB);
             PartidoVoley partido = new PartidoVoley(eqA, eqB);
             this.llaves.add(partido);
-            texto += eqA.getNombre() + " vs " + eqB.getNombre() + "\n";
         }
-        return texto;
+        return true;
     }
 }

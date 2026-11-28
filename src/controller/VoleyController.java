@@ -11,7 +11,7 @@ public class VoleyController {
 
     public String registrarEquipo(String nombre, String rankingTxt, String fuerzaTxt) {
         if (nombre.equals("") || rankingTxt.equals("") || fuerzaTxt.equals("")) {
-            return "Completa todos los campos.";
+            return "Completa todos los campos";
         }
 
         try {
