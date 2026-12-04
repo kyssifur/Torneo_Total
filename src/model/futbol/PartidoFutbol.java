@@ -95,6 +95,14 @@ public class PartidoFutbol extends Partido {
         return huboPenales;
     }
 
+    public int getPenalesA() {
+        return penalesA;
+    }
+
+    public int getPenalesB() {
+        return penalesB;
+    }
+
     public ArrayList<EventoPartido> getEventos() {
         return new ArrayList<>(eventos);
     }

@@ -49,6 +49,9 @@ public class PanelFutbol extends JPanel {
         add(pestanas, BorderLayout.CENTER);
 
         refrescarTodo();
+        if (controller.getErrorCarga() != null) {
+    UiUtil.aviso(this, new IllegalStateException(controller.getErrorCarga()));
+}
     }
 
     private JPanel crearBarraSuperior() {
