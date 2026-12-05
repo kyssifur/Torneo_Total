@@ -15,7 +15,7 @@ import javax.swing.JTabbedPane;
 import controller.FutbolController;
 
 /**
- * Panel principal del modulo de futbol (reemplaza al PanelFutbol anterior).
+ * Panel principal del modulo de futbol.
  * Es un JPanel, no una ventana: asi el Main general lo puede meter en su propio
  * JFrame o en una pestaña junto a basquet, voley y tenis de mesa.
  */
@@ -26,6 +26,7 @@ public class PanelFutbol extends JPanel {
     private final PanelEquipos panelEquipos;
     private final PanelPartidos panelPartidos;
     private final PanelTabla panelTabla;
+    private final PanelGoleadores panelGoleadores;
     private final JTabbedPane pestanas = new JTabbedPane();
 
     public PanelFutbol() {
@@ -37,6 +38,7 @@ public class PanelFutbol extends JPanel {
         this.panelEquipos = new PanelEquipos(controller);
         this.panelPartidos = new PanelPartidos(controller);
         this.panelTabla = new PanelTabla(controller);
+        this.panelGoleadores = new PanelGoleadores(controller);
 
         setLayout(new BorderLayout());
         setPreferredSize(new Dimension(1000, 640));
@@ -45,13 +47,14 @@ public class PanelFutbol extends JPanel {
         pestanas.addTab("Equipos y jugadores", panelEquipos);
         pestanas.addTab("Partidos y resultados", panelPartidos);
         pestanas.addTab("Tabla de posiciones", panelTabla);
+        pestanas.addTab("Goleadores", panelGoleadores);
         pestanas.addChangeListener(e -> refrescarSeleccionada());
         add(pestanas, BorderLayout.CENTER);
 
         refrescarTodo();
         if (controller.getErrorCarga() != null) {
-    UiUtil.aviso(this, new IllegalStateException(controller.getErrorCarga()));
-}
+            UiUtil.aviso(this, new IllegalStateException(controller.getErrorCarga()));
+        }
     }
 
     private JPanel crearBarraSuperior() {
@@ -103,6 +106,7 @@ public class PanelFutbol extends JPanel {
         panelEquipos.refrescar();
         panelPartidos.refrescar();
         panelTabla.refrescar();
+        panelGoleadores.refrescar();
     }
 
     /** Al cambiar de pestaña se recarga solo la que se va a mostrar. */
@@ -114,8 +118,11 @@ public class PanelFutbol extends JPanel {
             case 1:
                 panelPartidos.refrescar();
                 break;
-            default:
+            case 2:
                 panelTabla.refrescar();
+                break;
+            default:
+                panelGoleadores.refrescar();
                 break;
         }
     }
