@@ -27,4 +27,24 @@ public class PartidoVoley {
             this.ganador = equipoB;
         }
     }
+
+    public Equipo getEquipoA() {
+        return equipoA;
+    }
+
+    public Equipo getEquipoB() {
+        return equipoB;
+    }
+
+    public int getSetsGanadosA() {
+        return setsGanadosA;
+    }
+
+    public int getSetsGanadosB() {
+        return setsGanadosB;
+    }
+
+    public Equipo getGanador() {
+        return ganador;
+    }
 }

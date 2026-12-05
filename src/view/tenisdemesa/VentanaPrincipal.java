@@ -1,11 +1,18 @@
 package view.tenisdemesa;
 
+import controller.ArchivoTorneoController;
+import controller.TenisDeMesaController;
 import model.tenisdemesa.PartidoTT;
 import model.tenisdemesa.TorneoTenisDeMesa;
-import model.tenisdemesa.TorneosIndividual;
+import persistencia.PersistenciaException;
+import persistencia.tenisdemesa.RepositorioTorneoTTCsv;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 /** Ventana principal del organizador de torneos de tenis de mesa. Ejecuta esta clase para iniciar el programa. */
 public class VentanaPrincipal extends JFrame {
@@ -16,9 +23,9 @@ public class VentanaPrincipal extends JFrame {
 
     private static final String NOMBRE_POR_DEFECTO = "Torneo de Tenis de Mesa";
 
-    private TorneosIndividual contenedor;
-    private TorneoTenisDeMesa torneo;
-    private int numeroTorneo = 1;
+    private final TenisDeMesaController controlador = new TenisDeMesaController();
+    private final ArchivoTorneoController archivo =
+        new ArchivoTorneoController(controlador, new RepositorioTorneoTTCsv());
 
     private final JTabbedPane pestanas = new JTabbedPane();
     private final JLabel lblTorneo = new JLabel(" ");
@@ -29,10 +36,12 @@ public class VentanaPrincipal extends JFrame {
 
     public VentanaPrincipal() {
         super("Organizador de Torneos de Tenis de Mesa");
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override public void windowClosing(WindowEvent e) { salir(); }
+        });
 
-        contenedor = new TorneosIndividual(numeroTorneo);
-        torneo = contenedor.crearTorneo(pedirNombre());
+        archivo.nuevo(pedirNombre());
 
         panelJugadores = new PanelJugadores(this);
         panelGrupos = new PanelGrupos(this);
@@ -77,9 +86,22 @@ public class VentanaPrincipal extends JFrame {
 
         JButton btnNuevo = Estilo.boton("Nuevo torneo", Estilo.NARANJA);
         btnNuevo.addActionListener(e -> nuevoTorneo());
+        JButton btnAbrir = Estilo.boton("Abrir / Buscar", Estilo.AZUL_CLARO);
+        btnAbrir.addActionListener(e -> abrirTorneo());
+        JButton btnGuardar = Estilo.boton("Guardar", Estilo.VERDE);
+        btnGuardar.addActionListener(e -> guardarTorneo());
+        registrarAtajo(KeyEvent.VK_N, this::nuevoTorneo);
+        registrarAtajo(KeyEvent.VK_O, this::abrirTorneo);
+        registrarAtajo(KeyEvent.VK_S, this::guardarTorneo);
+
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        botones.setOpaque(false);
+        botones.add(btnGuardar);
+        botones.add(btnAbrir);
+        botones.add(btnNuevo);
         JPanel derecha = new JPanel(new GridBagLayout());
         derecha.setOpaque(false);
-        derecha.add(btnNuevo);
+        derecha.add(botones);
         cab.add(derecha, BorderLayout.EAST);
         return cab;
     }
@@ -90,7 +112,9 @@ public class VentanaPrincipal extends JFrame {
     }
 
     // ------------------------------------------------------------------ acciones compartidas
-    public TorneoTenisDeMesa getTorneo() { return torneo; }
+    public TorneoTenisDeMesa getTorneo() { return controlador.getTorneo(); }
+
+    public TenisDeMesaController getControlador() { return controlador; }
 
     public void irAPestana(int indice) { pestanas.setSelectedIndex(indice); }
 
@@ -98,28 +122,89 @@ public class VentanaPrincipal extends JFrame {
     public void registrarResultado(PartidoTT partido) {
         int[] r = DialogoResultado.pedir(this, partido);
         if (r == null) return;
+        boolean hayCampeonNuevo = false;
         try {
-            torneo.registrarResultado(partido, r[0], r[1]);
+            hayCampeonNuevo = controlador.registrarResultado(partido, r[0], r[1]);
         } catch (IllegalArgumentException | IllegalStateException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "No se pudo registrar el resultado",
                 JOptionPane.ERROR_MESSAGE);
         }
         refrescarTodo();
+        if (hayCampeonNuevo) {
+            JOptionPane.showMessageDialog(this,
+                "El campeón del torneo es\n" + getTorneo().getCampeon().getNombre() + "!",
+                "Torneo finalizado", JOptionPane.INFORMATION_MESSAGE);
+        }
     }
 
-    public void torneoFinalizado() { contenedor.finalizarTorneo(); }
+    // ------------------------------------------------------------------ archivo
+    private boolean guardarTorneo() {
+        try {
+            int id = archivo.guardar();
+            refrescarTodo();
+            JOptionPane.showMessageDialog(this, "Torneo #" + id + " guardado.",
+                "Guardar torneo", JOptionPane.INFORMATION_MESSAGE);
+            return true;
+        } catch (PersistenciaException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "No se pudo guardar",
+                JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+    }
+
+    private void abrirTorneo() {
+        new DialogoTorneos(this, archivo, this::cargarTorneo, this::refrescarTodo).setVisible(true);
+    }
+
+    private boolean cargarTorneo(int id) {
+        if (!confirmarDescarte()) return false;
+        try {
+            archivo.abrir(id);
+        } catch (PersistenciaException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "No se pudo abrir el torneo",
+                JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+        mostrarTorneoNuevo();
+        return true;
+    }
 
     private void nuevoTorneo() {
-        int op = JOptionPane.showConfirmDialog(this,
-            "Se perderán los jugadores y resultados del torneo actual.\n¿Crear un nuevo torneo?",
-            "Nuevo torneo", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (op != JOptionPane.YES_OPTION) return;
-        String nombre = pedirNombre();
-        contenedor = new TorneosIndividual(++numeroTorneo);
-        torneo = contenedor.crearTorneo(nombre);
+        if (!confirmarDescarte()) return;
+        archivo.nuevo(pedirNombre());
+        mostrarTorneoNuevo();
+    }
+
+    private void mostrarTorneoNuevo() {
         panelJugadores.reiniciarFormulario();
         refrescarTodo();
         irAPestana(PESTANA_JUGADORES);
+    }
+
+    /** @return false si el usuario cancela o si falla el guardado. */
+    private boolean confirmarDescarte() {
+        if (!archivo.hayCambiosSinGuardar()) return true;
+        int op = JOptionPane.showConfirmDialog(this,
+            "El torneo actual tiene cambios sin guardar.\n¿Quieres guardarlos?",
+            "Cambios sin guardar", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (op == JOptionPane.YES_OPTION) return guardarTorneo();
+        return op == JOptionPane.NO_OPTION;
+    }
+
+    private void salir() {
+        if (confirmarDescarte()) {
+            dispose();
+            System.exit(0);
+        }
+    }
+
+    private void registrarAtajo(int tecla, Runnable accion) {
+        String nombre = "atajo" + tecla;
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+            .put(KeyStroke.getKeyStroke(tecla, KeyEvent.CTRL_DOWN_MASK), nombre);
+        getRootPane().getActionMap().put(nombre, new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) { accion.run(); }
+        });
     }
 
     public void refrescarTodo() {
@@ -128,12 +213,8 @@ public class VentanaPrincipal extends JFrame {
         panelLlaves.refrescar();
         panelRanking.refrescar();
 
-        String fase;
-        if (torneo.getCampeon() != null) fase = "Torneo finalizado";
-        else if (!torneo.getLlaves().isEmpty()) fase = "Eliminación directa";
-        else if (!torneo.getGrupos().isEmpty()) fase = "Fase de grupos";
-        else fase = "Registro de jugadores";
-        lblTorneo.setText(torneo.getNombre() + "   |   Fase: " + fase + "   |   " + contenedor);
+        lblTorneo.setText(getTorneo().getNombre() + "   |   Fase: " + controlador.getFase().getEtiqueta()
+            + "   |   " + controlador.getContenedor());
     }
 
     // ------------------------------------------------------------------ main

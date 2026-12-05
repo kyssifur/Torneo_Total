@@ -1,5 +1,7 @@
 package model.voley;
+import java.io.*;
 import java.util.ArrayList;
+import java.util.Scanner;
 import model.Equipo;
 import model.Grupo;
 import model.Jugador;
@@ -9,16 +11,20 @@ public class TorneoVoley {
     private ArrayList<Equipo> equipos;
     private ArrayList<Grupo> grupos;
     private ArrayList<PartidoVoley> llaves;
+    private String rutaArchivo;
 
     public TorneoVoley(String nombre) {
         this.nombre = nombre;
         this.equipos = new ArrayList<Equipo>();
         this.grupos = new ArrayList<Grupo>();
         this.llaves = new ArrayList<PartidoVoley>();
+        this.rutaArchivo = "voley.txt";
+        cargarArchivo();
     }
 
     public void registrarEquipoExistente(Equipo eq) {
         this.equipos.add(eq);
+        guardarArchivo();
     }
 
     public void formarEquipo(String nombreEquipo, int ranking, int fuerza, ArrayList<Jugador> jugadores) {
@@ -27,6 +33,7 @@ public class TorneoVoley {
             nuevoEquipo.addJugador(jugadores.get(i));
         }
         this.equipos.add(nuevoEquipo);
+        guardarArchivo();
     }
 
     public void crearGrupo(Grupo grupo) {
@@ -37,23 +44,39 @@ public class TorneoVoley {
         this.llaves.add(partido);
     }
 
+    public ArrayList<PartidoVoley> getLlaves() {
+        return llaves;
+    }
+
+    public String getRutaArchivo() {
+        return rutaArchivo;
+    }
+
+    public Equipo buscarEquipoPorNombre(String nombreBuscado) {
+        for (int i = 0; i < equipos.size(); i++) {
+            if (equipos.get(i).getNombre().equalsIgnoreCase(nombreBuscado)) {
+                return equipos.get(i);
+            }
+        }
+        return null;
+    }
+
     public String obtenerEquiposTexto() {
         if (equipos.size() == 0) {
             return "No hay equipos registrados";
         }
-        String texto = "Equipos Inscritos \n";
+        String texto = "Nombre\t\tRanking\tFuerza\n";
         for (int i = 0; i < equipos.size(); i++) {
             Equipo eq = equipos.get(i);
-            texto += "- " + eq.getNombre() + " Ranking: " + eq.getRanking() + " Fuerza: " + eq.getFuerza() + "\n";
+            texto += eq.getNombre() + "\t\t" + eq.getRanking() + "\t" + eq.getFuerza() + "\n";
         }
         return texto;
     }
 
-    public String crearLlavesAleatoriasTexto() {
+    public boolean generarLlavesAleatorias() {
         if (equipos.size() < 2) {
-            return "Se necesitan al menos 2 equipos para crear llaves";
+            return false;
         }
-        String texto = "Llaves Generadas \n";
         ArrayList<Equipo> copia = new ArrayList<Equipo>();
         for (int i = 0; i < equipos.size(); i++) {
             copia.add(equipos.get(i));
@@ -67,8 +90,62 @@ public class TorneoVoley {
             Equipo eqB = copia.remove(idxB);
             PartidoVoley partido = new PartidoVoley(eqA, eqB);
             this.llaves.add(partido);
-            texto += eqA.getNombre() + " vs " + eqB.getNombre() + "\n";
+        }
+        return true;
+    }
+
+    public String obtenerLlavesTexto() {
+        if (llaves.size() == 0) {
+            return "No hay llaves generadas.";
+        }
+        String texto = "N°\tEnfrentamiento\t\tSets\tGanador\n";
+        for (int i = 0; i < llaves.size(); i++) {
+            PartidoVoley p = llaves.get(i);
+            String ganador = "Pendiente";
+            if (p.getGanador() != null) {
+                ganador = p.getGanador().getNombre();
+            }
+            texto += (i + 1) + "\t" + p.getEquipoA().getNombre() + " vs " + p.getEquipoB().getNombre()
+                    + "\t\t" + p.getSetsGanadosA() + " - " + p.getSetsGanadosB() + "\t" + ganador + "\n";
         }
         return texto;
+    }
+
+    public void guardarArchivo() {
+        try {
+            PrintWriter fileOut = new PrintWriter(rutaArchivo);
+            for (int i = 0; i < equipos.size(); i++) {
+                Equipo eq = equipos.get(i);
+                fileOut.println(eq.getNombre());
+                fileOut.println(eq.getRanking());
+                fileOut.println(eq.getFuerza());
+            }
+            fileOut.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    public void cargarArchivo() {
+        try {
+            Scanner fileIn = new Scanner(new FileReader(rutaArchivo));
+            while (fileIn.hasNextLine()) {
+                String nombreEq = fileIn.nextLine();
+                if (!fileIn.hasNextLine()) {
+                    break;
+                }
+                int ranking = Integer.parseInt(fileIn.nextLine());
+                if (!fileIn.hasNextLine()) {
+                    break;
+                }
+                int fuerza = Integer.parseInt(fileIn.nextLine());
+                this.equipos.add(new Equipo(nombreEq, ranking, fuerza));
+            }
+            fileIn.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Archivo no encontrado, se creará uno nuevo al guardar");
+        } catch (NumberFormatException e) {
+            System.out.println("Error de formato: " + e.getMessage());
+        }
     }
 }

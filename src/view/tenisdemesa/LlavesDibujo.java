@@ -1,5 +1,7 @@
 package view.tenisdemesa;
 
+import model.tenisdemesa.Cruce;
+import model.tenisdemesa.CuadroEliminatorio;
 import model.tenisdemesa.JugadorTT;
 import model.tenisdemesa.PartidoTT;
 import model.tenisdemesa.TorneoTenisDeMesa;
@@ -10,24 +12,19 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/**
- * Dibuja el cuadro de eliminación directa. Las rondas se reconstruyen a partir de la lista plana
- * de llaves del torneo: cada ronda tiene floor(participantes / 2) partidos y, si los participantes
- * son impares, uno pasa por BYE a la siguiente.
- */
+/** Dibuja el cuadro de eliminación directa. Antes del sorteo muestra las casillas vacías. */
 public class LlavesDibujo extends JPanel {
     private static final int W = 210, H = 56, G = 64, M = 24, TOP = 56, EXTRA = 30, BYE_H = 30;
 
     private static class Ronda {
         String titulo;
-        int total;
-        final List<PartidoTT> partidos = new ArrayList<>();
-        final List<JugadorTT> byes = new ArrayList<>();
+        final List<Cruce> cruces = new ArrayList<>();   // null = casilla anterior al sorteo
     }
 
     private static class Caja {
@@ -72,42 +69,30 @@ public class LlavesDibujo extends JPanel {
         campeon = t.getCampeon();
         cajaCampeon = null;
 
-        int participantes = t.getGrupos().size() * 2;   // 2 clasificados por grupo
-        List<Integer> tamanos = new ArrayList<>();
-        for (int p = participantes; p > 1; ) {
-            int partidos = p / 2;
-            tamanos.add(partidos);
-            p = partidos + (p % 2);
-        }
-
-        List<PartidoTT> llaves = t.getLlaves();
-        List<JugadorTT> pool = new ArrayList<>();
-        int idx = 0;
-        for (int r = 0; r < tamanos.size(); r++) {
-            Ronda ronda = new Ronda();
-            ronda.total = tamanos.get(r);
-            ronda.titulo = tituloRonda(r, tamanos.size());
-            int hasta = Math.min(llaves.size(), idx + ronda.total);
-            if (idx < llaves.size()) ronda.partidos.addAll(llaves.subList(idx, hasta));
-            idx = hasta;
-
-            if (r > 0) {   // el BYE es quien está en el grupo de avanzados pero no juega esta ronda
-                for (JugadorTT j : pool) {
-                    boolean juega = false;
-                    for (PartidoTT p : ronda.partidos) {
-                        if (p.getJugadorA().equals(j) || p.getJugadorB().equals(j)) juega = true;
-                    }
-                    if (!juega && !ronda.partidos.isEmpty()) ronda.byes.add(j);
-                }
+        if (t.hayLlaves()) {
+            CuadroEliminatorio cuadro = t.getCuadro();
+            for (int r = 0; r < cuadro.getRondas().size(); r++) {
+                Ronda ronda = new Ronda();
+                ronda.titulo = cuadro.nombreRonda(r);
+                ronda.cruces.addAll(cuadro.getRondas().get(r));
+                rondas.add(ronda);
             }
-            List<JugadorTT> siguiente = new ArrayList<>(ronda.byes);
-            for (PartidoTT p : ronda.partidos) if (p.getGanador() != null) siguiente.add(p.getGanador());
-            pool = siguiente;
-            rondas.add(ronda);
+        } else if (!t.getGrupos().isEmpty()) {
+            agregarCasillasVacias(t.getGrupos().size() * TorneoTenisDeMesa.CLASIFICAN_POR_GRUPO);
         }
         calcularPosiciones();
         revalidate();
         repaint();
+    }
+
+    private void agregarCasillasVacias(int clasificados) {
+        int total = 32 - Integer.numberOfLeadingZeros(clasificados - 1);
+        for (int r = 0; r < total; r++) {
+            Ronda ronda = new Ronda();
+            ronda.titulo = tituloRonda(r, total);
+            ronda.cruces.addAll(Collections.nCopies(1 << (total - 1 - r), null));
+            rondas.add(ronda);
+        }
     }
 
     private static String tituloRonda(int r, int total) {
@@ -124,33 +109,31 @@ public class LlavesDibujo extends JPanel {
             setPreferredSize(new Dimension(400, 200));
             return;
         }
-        int areaH = rondas.get(0).total * (H + EXTRA);
-        int maxByes = 0;
+        int areaH = rondas.get(0).cruces.size() * (H + EXTRA);
         for (int r = 0; r < R; r++) {
-            Ronda ronda = rondas.get(r);
+            List<Cruce> cruces = rondas.get(r).cruces;
             int x = M + r * (W + G);
-            double slot = areaH / (double) ronda.total;
-            for (int i = 0; i < ronda.total; i++) {
+            double slot = areaH / (double) cruces.size();
+            for (int i = 0; i < cruces.size(); i++) {
+                Cruce cruce = cruces.get(i);
                 Caja c = new Caja();
                 c.ronda = r;
-                c.partido = i < ronda.partidos.size() ? ronda.partidos.get(i) : null;
                 int yc = (int) (TOP + slot * (i + 0.5));
-                c.r = new Rectangle(x, yc - H / 2, W, H);
+                int alto = H;
+                if (cruce != null && cruce.esBye()) {
+                    c.bye = cruce.getJugadorA();
+                    alto = BYE_H;
+                } else if (cruce != null) {
+                    c.partido = cruce.getPartido();
+                }
+                c.r = new Rectangle(x, yc - alto / 2, W, alto);
                 cajas.add(c);
             }
-            for (int k = 0; k < ronda.byes.size(); k++) {
-                Caja c = new Caja();
-                c.ronda = r;
-                c.bye = ronda.byes.get(k);
-                c.r = new Rectangle(x, TOP + areaH + 14 + k * (BYE_H + 8), W, BYE_H);
-                cajas.add(c);
-            }
-            maxByes = Math.max(maxByes, ronda.byes.size());
         }
         int xc = M + R * (W + G);
         cajaCampeon = new Rectangle(xc, TOP + areaH / 2 - 36, W, 72);
         int ancho = xc + W + M;
-        int alto = TOP + areaH + (maxByes > 0 ? 14 + maxByes * (BYE_H + 8) : 0) + M;
+        int alto = TOP + areaH + M;
         setPreferredSize(new Dimension(ancho, alto));
     }
 

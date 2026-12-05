@@ -15,7 +15,6 @@ public class PanelLlaves extends JPanel {
     private final JLabel lblEstado = new JLabel(" ");
     private final JPanel barraEstado = Estilo.tarjeta(new BorderLayout(12, 0));
     private final JButton btnSorteo = Estilo.boton("Realizar sorteo", Estilo.NARANJA);
-    private final JButton btnAvanzar = Estilo.boton("Avanzar ronda  ▶", Estilo.AZUL_CLARO);
 
     private final DefaultListModel<PartidoTT> modeloPendientes = new DefaultListModel<>();
     private final JList<PartidoTT> listaPendientes = new JList<>(modeloPendientes);
@@ -33,7 +32,6 @@ public class PanelLlaves extends JPanel {
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         botones.setOpaque(false);
         botones.add(btnSorteo);
-        botones.add(btnAvanzar);
         barraEstado.add(lblEstado, BorderLayout.CENTER);
         barraEstado.add(botones, BorderLayout.EAST);
         add(barraEstado, BorderLayout.NORTH);
@@ -81,7 +79,6 @@ public class PanelLlaves extends JPanel {
             }
         });
         btnSorteo.addActionListener(e -> realizarSorteo());
-        btnAvanzar.addActionListener(e -> avanzarRonda());
     }
 
     private void registrarSeleccionado() {
@@ -93,7 +90,7 @@ public class PanelLlaves extends JPanel {
     private void realizarSorteo() {
         TorneoTenisDeMesa t = app.getTorneo();
         try {
-            t.crearLlaves();
+            app.getControlador().realizarSorteo();
         } catch (IllegalStateException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "No se puede hacer el sorteo",
                 JOptionPane.WARNING_MESSAGE);
@@ -101,32 +98,15 @@ public class PanelLlaves extends JPanel {
         }
         app.refrescarTodo();
         JOptionPane.showMessageDialog(this,
-            "Sorteo realizado.\nClasificaron " + (t.getGrupos().size() * 2) + " jugadores (2 por grupo).\n"
-            + "Partidos de la primera ronda: " + t.partidosPendientesLlaves().size() + ".",
+            "Sorteo realizado.\nClasificaron " + t.getCuadro().getTotalClasificados() + " jugadores (2 por grupo).\n"
+            + "Partidos disponibles: " + t.partidosPendientesLlaves().size() + ".",
             "Sorteo de llaves", JOptionPane.INFORMATION_MESSAGE);
-    }
-
-    private void avanzarRonda() {
-        TorneoTenisDeMesa t = app.getTorneo();
-        try {
-            t.avanzarRonda();
-        } catch (IllegalStateException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "No se puede avanzar",
-                JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (t.getCampeon() != null) app.torneoFinalizado();
-        app.refrescarTodo();
-        if (t.getCampeon() != null) {
-            JOptionPane.showMessageDialog(this, "El campeón del torneo es\n" + t.getCampeon().getNombre() + "!",
-                "Torneo finalizado", JOptionPane.INFORMATION_MESSAGE);
-        }
     }
 
     public void refrescar() {
         TorneoTenisDeMesa t = app.getTorneo();
         boolean hayGrupos = !t.getGrupos().isEmpty();
-        boolean hayLlaves = !t.getLlaves().isEmpty();
+        boolean hayLlaves = t.hayLlaves();
         int pendientesGrupo = t.partidosPendientesGrupo().size();
 
         dibujo.mostrar(t);
@@ -136,7 +116,6 @@ public class PanelLlaves extends JPanel {
         lblPendientes.setText("Partidos pendientes (" + modeloPendientes.size() + ")");
 
         btnSorteo.setEnabled(hayGrupos && !hayLlaves && pendientesGrupo == 0);
-        btnAvanzar.setEnabled(hayLlaves && t.getCampeon() == null && modeloPendientes.isEmpty());
         btnRegistrar.setEnabled(!modeloPendientes.isEmpty());
 
         barraEstado.setBackground(Color.WHITE);
@@ -150,10 +129,8 @@ public class PanelLlaves extends JPanel {
             lblEstado.setText("Faltan " + pendientesGrupo + " partido(s) de grupo por jugar antes de hacer el sorteo.");
         } else if (!hayLlaves) {
             lblEstado.setText("Fase de grupos terminada. Pulsa «Realizar sorteo» para armar las llaves.");
-        } else if (!modeloPendientes.isEmpty()) {
-            lblEstado.setText("Ronda en curso: faltan " + modeloPendientes.size() + " resultado(s).");
         } else {
-            lblEstado.setText("Ronda terminada. Pulsa «Avanzar ronda» para continuar.");
+            lblEstado.setText("Llaves en juego: " + modeloPendientes.size() + " partido(s) por jugar.");
         }
     }
 }

@@ -1,0 +1,17 @@
+equipo,id,nombre,posicion,camiseta,titular
+Nankatsu SC,F1,Portero Nankatsu SC,Portero,1,true
+Nankatsu SC,F2,Defensa Nankatsu SC,Defensa,4,true
+Nankatsu SC,F3,Mediocampista Nankatsu SC,Mediocampista,8,true
+Nankatsu SC,F4,Delantero Nankatsu SC,Delantero,9,true
+Secundaria Raimon,F11,Portero Secundaria Raimon,Portero,1,true
+Secundaria Raimon,F12,Defensa Secundaria Raimon,Defensa,4,true
+Secundaria Raimon,F13,Mediocampista Secundaria Raimon,Mediocampista,8,true
+Secundaria Raimon,F14,Delantero Secundaria Raimon,Delantero,9,true
+Blue Lock Eleven,F21,Portero Blue Lock Eleven,Portero,1,true
+Blue Lock Eleven,F22,Defensa Blue Lock Eleven,Defensa,4,true
+Blue Lock Eleven,F23,Mediocampista Blue Lock Eleven,Mediocampista,8,true
+Blue Lock Eleven,F24,Delantero Blue Lock Eleven,Delantero,9,true
+Esperion Tokyo City,F31,Portero Esperion Tokyo City,Portero,1,true
+Esperion Tokyo City,F32,Defensa Esperion Tokyo City,Defensa,4,true
+Esperion Tokyo City,F33,Mediocampista Esperion Tokyo City,Mediocampista,8,true
+Esperion Tokyo City,F34,Delantero Esperion Tokyo City,Delantero,9,true

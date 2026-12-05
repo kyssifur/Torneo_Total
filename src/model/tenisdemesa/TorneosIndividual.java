@@ -9,6 +9,8 @@ import java.util.Date;
  * Composición con TorneoTenisDeMesa.
  */
 public class TorneosIndividual {
+    public static final int SIN_GUARDAR = 0;
+
     private int idTorneo;
     private Date fechaInicio;
     private Date fechaFin;
@@ -23,6 +25,15 @@ public class TorneosIndividual {
         this.fechaInicio = new Date();
         this.torneoTenisDeMesa = new TorneoTenisDeMesa(nombre);
         return torneoTenisDeMesa;
+    }
+
+    public static TorneosIndividual restaurar(int idTorneo, Date fechaInicio, Date fechaFin,
+                                              TorneoTenisDeMesa torneo) {
+        TorneosIndividual contenedor = new TorneosIndividual(idTorneo);
+        contenedor.fechaInicio = fechaInicio;
+        contenedor.fechaFin = fechaFin;
+        contenedor.torneoTenisDeMesa = torneo;
+        return contenedor;
     }
 
     /** Cierra el torneo registrando la fecha de fin. */
@@ -41,7 +52,7 @@ public class TorneosIndividual {
     @Override
     public String toString() {
         SimpleDateFormat f = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-        return "Torneo #" + idTorneo
+        return (idTorneo == SIN_GUARDAR ? "Torneo sin guardar" : "Torneo #" + idTorneo)
             + " | inicio: " + (fechaInicio == null ? "-" : f.format(fechaInicio))
             + " | fin: " + (fechaFin == null ? "-" : f.format(fechaFin));
     }
