@@ -8,7 +8,7 @@ public class VoleyController {
     private TorneoVoley torneo;
 
     public VoleyController() {
-        this.torneo = new TorneoVoley("Copa Voley UNSA");
+        this.torneo = new TorneoVoley("Copa Voley UNSA ");
     }
 
     public String registrarEquipo(String nombre, String rankingTxt, String fuerzaTxt) {
@@ -22,13 +22,13 @@ public class VoleyController {
             torneo.registrarEquipoExistente(nuevo);
             return "OK";
         } catch (NumberFormatException ex) {
-            return "Ranking y fuerza deben ser números enteros.";
+            return "Ranking y fuerza deben ser números enteros";
         }
     }
 
     public String buscarEquipo(String nombre) {
         if (nombre.equals("")) {
-            return "Ingresa el nombre del equipo a buscar.";
+            return "Ingresa el nombre del equipo a buscar";
         }
         Equipo encontrado = torneo.buscarEquipoPorNombre(nombre);
         if (encontrado == null) {
@@ -46,7 +46,7 @@ public class VoleyController {
     public String generarLlaves() {
         boolean ok = torneo.generarLlavesAleatorias();
         if (!ok) {
-            return "Se necesitan al menos 2 equipos para generar llaves.";
+            return "Se necesitan al menos 2 equipos para generar llaves";
         }
         return "OK";
     }
@@ -57,7 +57,7 @@ public class VoleyController {
 
     public String registrarMarcador(String numPartidoTxt, String setsATxt, String setsBTxt) {
         if (numPartidoTxt.equals("") || setsATxt.equals("") || setsBTxt.equals("")) {
-            return "Completa todos los campos del partido.";
+            return "Completa todos los campos del partido";
         }
         try {
             int num = Integer.parseInt(numPartidoTxt) - 1;
@@ -67,10 +67,13 @@ public class VoleyController {
             if (num < 0 || num >= llaves.size()) {
                 return "Número de partido inválido.";
             }
+            if (setsA < 0 || setsB < 0 || setsA > 3 || setsB > 3) {
+                return "Los sets deben estar entre 0 y 3.";
+            }
             llaves.get(num).registrarMarcador(setsA, setsB);
             return "OK";
         } catch (NumberFormatException ex) {
-            return "Ingresa solo números enteros.";
+            return "Ingresa solo números enteros";
         }
     }
 

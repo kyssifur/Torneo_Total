@@ -18,7 +18,7 @@ public class TorneoVoley {
         this.equipos = new ArrayList<Equipo>();
         this.grupos = new ArrayList<Grupo>();
         this.llaves = new ArrayList<PartidoVoley>();
-        this.rutaArchivo = "voley.txt";
+        this.rutaArchivo = "voley.csv";
         cargarArchivo();
     }
 
@@ -63,9 +63,10 @@ public class TorneoVoley {
 
     public String obtenerEquiposTexto() {
         if (equipos.size() == 0) {
-            return "No hay equipos registrados";
+            return "No hay equipos registrados.";
         }
-        String texto = "Nombre\t\tRanking\tFuerza\n";
+        String texto = "NOMBRE\t\tRANKING\tFUERZA\n";
+        texto += "----------------------------------------------------\n";
         for (int i = 0; i < equipos.size(); i++) {
             Equipo eq = equipos.get(i);
             texto += eq.getNombre() + "\t\t" + eq.getRanking() + "\t" + eq.getFuerza() + "\n";
@@ -98,7 +99,8 @@ public class TorneoVoley {
         if (llaves.size() == 0) {
             return "No hay llaves generadas.";
         }
-        String texto = "N°\tEnfrentamiento\t\tSets\tGanador\n";
+        String texto = "N°\tENFRENTAMIENTO\t\tSETS\tGANADOR\n";
+        texto += "--------------------------------------------------------------------\n";
         for (int i = 0; i < llaves.size(); i++) {
             PartidoVoley p = llaves.get(i);
             String ganador = "Pendiente";
@@ -116,9 +118,7 @@ public class TorneoVoley {
             PrintWriter fileOut = new PrintWriter(rutaArchivo);
             for (int i = 0; i < equipos.size(); i++) {
                 Equipo eq = equipos.get(i);
-                fileOut.println(eq.getNombre());
-                fileOut.println(eq.getRanking());
-                fileOut.println(eq.getFuerza());
+                fileOut.println(eq.getNombre() + "," + eq.getRanking() + "," + eq.getFuerza());
             }
             fileOut.close();
         } catch (FileNotFoundException e) {
@@ -130,20 +130,18 @@ public class TorneoVoley {
         try {
             Scanner fileIn = new Scanner(new FileReader(rutaArchivo));
             while (fileIn.hasNextLine()) {
-                String nombreEq = fileIn.nextLine();
-                if (!fileIn.hasNextLine()) {
-                    break;
+                String linea = fileIn.nextLine();
+                String[] partes = linea.split(",");
+                if (partes.length == 3) {
+                    String nombreEq = partes[0];
+                    int ranking = Integer.parseInt(partes[1]);
+                    int fuerza = Integer.parseInt(partes[2]);
+                    this.equipos.add(new Equipo(nombreEq, ranking, fuerza));
                 }
-                int ranking = Integer.parseInt(fileIn.nextLine());
-                if (!fileIn.hasNextLine()) {
-                    break;
-                }
-                int fuerza = Integer.parseInt(fileIn.nextLine());
-                this.equipos.add(new Equipo(nombreEq, ranking, fuerza));
             }
             fileIn.close();
         } catch (FileNotFoundException e) {
-            System.out.println("Archivo no encontrado, se creará uno nuevo al guardar");
+            System.out.println("Archivo no encontrado, se creará uno nuevo al guardar.");
         } catch (NumberFormatException e) {
             System.out.println("Error de formato: " + e.getMessage());
         }
