@@ -74,14 +74,40 @@ public class VoleyController {
                 return "Los sets deben estar entre 0 y 3.";
             }
             llaves.get(num).registrarMarcador(setsA, setsB);
+            torneo.guardarLlavesArchivo();
             return "OK";
         } catch (NumberFormatException ex) {
             return "Ingresa solo números enteros.";
         }
     }
 
+    public String simularPartido(String numPartidoTxt) {
+        if (numPartidoTxt.equals("")) {
+            return "Ingresa el número de partido a simular.";
+        }
+        try {
+            int num = Integer.parseInt(numPartidoTxt) - 1;
+            boolean ok = torneo.simularPartido(num);
+            if (!ok) {
+                return "Número de partido inválido.";
+            }
+            return "OK";
+        } catch (NumberFormatException ex) {
+            return "Ingresa un número entero válido.";
+        }
+    }
+
+    public String simularTodos() {
+        boolean ok = torneo.simularTodosLosPartidos();
+        if (!ok) {
+            return "Primero debes generar las llaves en la pestaña Llaves.";
+        }
+        return "OK";
+    }
+
     public void guardarDatos() {
         torneo.guardarArchivo();
+        torneo.guardarLlavesArchivo();
     }
 
     public String getRutaArchivo() {
