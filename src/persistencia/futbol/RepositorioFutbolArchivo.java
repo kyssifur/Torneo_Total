@@ -1,5 +1,10 @@
 package persistencia.futbol;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -238,6 +243,23 @@ public class RepositorioFutbolArchivo implements Repositorio {
             partidos.get(indice).agregarEvento(new EventoPartido(tipo, jugador,
                     ArchivosCsv.entero(f[4], A_EVENTOS, "minuto")));
         }
+    }
+    /** Copia los CSV actuales a una carpeta con fecha, para no perderlos si estaban danados. */
+    public Path respaldarArchivos() {
+        Path destino = carpeta.resolve("respaldo-"
+                + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")));
+        try {
+            Files.createDirectories(destino);
+            for (String nombre : new String[] {A_TORNEO, A_EQUIPOS, A_JUGADORES, A_PARTIDOS, A_EVENTOS}) {
+                Path origen = ruta(nombre);
+                if (Files.exists(origen)) {
+                    Files.copy(origen, destino.resolve(nombre));
+                }
+            }
+        } catch (IOException e) {
+            throw new PersistenciaException("No se pudo respaldar los archivos en " + destino, e);
+        }
+        return destino;
     }
 
     // ------------------------------------------------------------------ ayudas
