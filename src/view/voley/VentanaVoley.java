@@ -41,7 +41,7 @@ public class VentanaVoley extends JFrame {
 
     public VentanaVoley() {
         this.controller = new VoleyController();
-        setTitle("Torneo de Vóley");
+        setTitle("Torneo de Vóley - Java Swing / POO");
         setSize(ANCHO, ALTO);
         setLayout(new BorderLayout());
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -55,7 +55,7 @@ public class VentanaVoley extends JFrame {
 
         JPanel panelTitulo = new JPanel(new FlowLayout(FlowLayout.LEFT));
         panelTitulo.setBackground(Color.WHITE);
-        JLabel lblTitulo = new JLabel("TORNEO DE VÓLEY （￣︶￣）↗");
+        JLabel lblTitulo = new JLabel("TORNEO DE VÓLEY  |  Gestión de campeonato");
         lblTitulo.setForeground(Color.BLUE);
         panelTitulo.add(lblTitulo);
 
@@ -105,7 +105,7 @@ public class VentanaVoley extends JFrame {
 
     private void crearPanelInicio() {
         panelInicio = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        panelInicio.add(new JLabel("Bienvenido al sistema de gestión del Torneo de Vóley UNSA"));
+        panelInicio.add(new JLabel("Bienvenido al sistema de gestión del Torneo de Vóley UNSA 2026."));
     }
 
     private void crearPanelEquipos() {
@@ -220,7 +220,7 @@ public class VentanaVoley extends JFrame {
                     txtFuerza.setText("");
                     areaEquipos.setText(controller.verEquipos());
                     lblEstado.setText("Equipo registrado y guardado en archivo");
-                    JOptionPane.showMessageDialog(null, "Equipo registrado con éxito");
+                    JOptionPane.showMessageDialog(null, "Equipo registrado con éxito.");
                 } else {
                     JOptionPane.showMessageDialog(null, res);
                 }
@@ -253,15 +253,11 @@ public class VentanaVoley extends JFrame {
                     areaLlaves.setText(controller.verLlaves());
                     areaPartidos.setText(controller.verLlaves());
                     lblEstado.setText("Marcador actualizado");
-                    JOptionPane.showMessageDialog(null, "Marcador registrado con éxito");
+                    JOptionPane.showMessageDialog(null, "Marcador registrado con éxito.");
                 } else {
                     JOptionPane.showMessageDialog(null, res);
                 }
             }
         }
-    }
-
-    public static void main(String[] args) {
-        new VentanaVoley();
     }
 }

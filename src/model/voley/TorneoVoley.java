@@ -23,17 +23,21 @@ public class TorneoVoley {
     }
 
     public void registrarEquipoExistente(Equipo eq) {
-        this.equipos.add(eq);
-        guardarArchivo();
+        if (buscarEquipoPorNombre(eq.getNombre()) == null) {
+            this.equipos.add(eq);
+            guardarArchivo();
+        }
     }
 
     public void formarEquipo(String nombreEquipo, int ranking, int fuerza, ArrayList<Jugador> jugadores) {
-        Equipo nuevoEquipo = new Equipo(nombreEquipo, ranking, fuerza);
-        for (int i = 0; i < jugadores.size(); i++) {
-            nuevoEquipo.addJugador(jugadores.get(i));
+        if (buscarEquipoPorNombre(nombreEquipo) == null) {
+            Equipo nuevoEquipo = new Equipo(nombreEquipo, ranking, fuerza);
+            for (int i = 0; i < jugadores.size(); i++) {
+                nuevoEquipo.addJugador(jugadores.get(i));
+            }
+            this.equipos.add(nuevoEquipo);
+            guardarArchivo();
         }
-        this.equipos.add(nuevoEquipo);
-        guardarArchivo();
     }
 
     public void crearGrupo(Grupo grupo) {
@@ -136,7 +140,9 @@ public class TorneoVoley {
                     String nombreEq = partes[0];
                     int ranking = Integer.parseInt(partes[1]);
                     int fuerza = Integer.parseInt(partes[2]);
-                    this.equipos.add(new Equipo(nombreEq, ranking, fuerza));
+                    if (buscarEquipoPorNombre(nombreEq) == null) {
+                        this.equipos.add(new Equipo(nombreEq, ranking, fuerza));
+                    }
                 }
             }
             fileIn.close();
