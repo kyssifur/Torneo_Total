@@ -1,10 +1,15 @@
 package view.basquet;
 
 import controller.BasquetController;
+import model.Equipo;
 import model.basquet.PartidoBasquet;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.List;
 
 public class Interfaz extends JFrame {
     private BasquetController controller;
@@ -14,18 +19,22 @@ public class Interfaz extends JFrame {
     private JTextField txtNombreBolsa;
     private JTextArea areaResultados;
 
+    private DefaultTableModel modeloPartidos;
+    private DefaultTableModel modeloGanadores;
+    private JTable tablaPartidos;
+    private JTable tablaGanadores;
+
     public Interfaz() {
         controller = new BasquetController("Torneo de Básquet Interfacultades");
 
         setTitle("Gestión de Torneo de Básquet");
-        setSize(750, 800);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(800, 720);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
         JPanel panelNorte = new JPanel(new GridLayout(3, 1, 5, 5));
 
-        // 1. Panel Registro Directo
         JPanel panelRegistro = new JPanel(new GridLayout(4, 2, 5, 5));
         panelRegistro.setBorder(BorderFactory.createTitledBorder("1. Registrar Equipo Directo"));
         panelRegistro.add(new JLabel("Nombre del Equipo:"));
@@ -41,7 +50,6 @@ public class Interfaz extends JFrame {
         panelRegistro.add(btnRegistrarEquipo);
         panelNorte.add(panelRegistro);
 
-        // 2. Panel Registro Jugador para Bolsa
         JPanel panelRegJugador = new JPanel(new GridLayout(4, 2, 5, 5));
         panelRegJugador.setBorder(BorderFactory.createTitledBorder("2. Registrar Jugador (para la Bolsa)"));
         panelRegJugador.add(new JLabel("Nombre del Jugador:"));
@@ -57,7 +65,6 @@ public class Interfaz extends JFrame {
         panelRegJugador.add(btnRegistrarJugador);
         panelNorte.add(panelRegJugador);
 
-        // 3. Panel Formar Equipo desde Bolsa
         JPanel panelBolsa = new JPanel(new GridLayout(2, 2, 5, 5));
         panelBolsa.setBorder(BorderFactory.createTitledBorder("3. Formar Equipo desde la Bolsa de Jugadores"));
         panelBolsa.add(new JLabel("Nombre del Nuevo Equipo:"));
@@ -69,14 +76,46 @@ public class Interfaz extends JFrame {
 
         add(panelNorte, BorderLayout.NORTH);
 
-        // Área Central
+        JTabbedPane tabbedPane = new JTabbedPane();
+
+        // Pestaña 1: Tablas en vivo del torneo
+        JPanel panelTablas = new JPanel(new GridLayout(1, 2, 10, 10));
+        panelTablas.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+
+        String[] colPartidos = {"Equipo 1", "Pts 1", "Equipo 2", "Pts 2", "Estado"};
+        modeloPartidos = new DefaultTableModel(colPartidos, 0) {
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tablaPartidos = new JTable(modeloPartidos);
+        JScrollPane scrollPartidos = new JScrollPane(tablaPartidos);
+        scrollPartidos.setBorder(BorderFactory.createTitledBorder("Partidos de la Ronda Actual"));
+
+        String[] colGanadores = {"#", "Equipo Clasificado", "Estado"};
+        modeloGanadores = new DefaultTableModel(colGanadores, 0) {
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tablaGanadores = new JTable(modeloGanadores);
+        JScrollPane scrollGanadores = new JScrollPane(tablaGanadores);
+        scrollGanadores.setBorder(BorderFactory.createTitledBorder("Ganadores (Esperando Siguiente Ronda)"));
+
+        panelTablas.add(scrollPartidos);
+        panelTablas.add(scrollGanadores);
+
+        tabbedPane.addTab("Cuadro de Partidos y Clasificados", panelTablas);
+
         areaResultados = new JTextArea();
         areaResultados.setEditable(false);
-        JScrollPane scrollPane = new JScrollPane(areaResultados);
-        scrollPane.setBorder(BorderFactory.createTitledBorder("Estado del Torneo y Partidos"));
-        add(scrollPane, BorderLayout.CENTER);
+        JScrollPane scrollConsola = new JScrollPane(areaResultados);
+        scrollConsola.setBorder(BorderFactory.createTitledBorder("Historial y Mensajes del Sistema"));
+        tabbedPane.addTab("Registro de Actividad", scrollConsola);
 
-        // Panel Inferior: Acciones y Local Storage
+        add(tabbedPane, BorderLayout.CENTER);
+
+        // Panel Inferior: Acciones
         JPanel panelAcciones = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 8));
         
         JButton btnVerEquipos = new JButton("Ver Equipos");
@@ -102,7 +141,7 @@ public class Interfaz extends JFrame {
                 int fuerza = Integer.parseInt(txtFuerzaEquipo.getText().trim());
 
                 if (nombre.isEmpty()) {
-                    JOptionPane.showMessageDialog(null, "El nombre del equipo no puede estar vacío.");
+                    JOptionPane.showMessageDialog(this, "El nombre del equipo no puede estar vacío.");
                     return;
                 }
 
@@ -112,7 +151,7 @@ public class Interfaz extends JFrame {
                 txtRankingEquipo.setText("");
                 txtFuerzaEquipo.setText("");
             } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(null, "Por favor, ingresa números válidos en Ranking y Fuerza.", "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Ingresa números válidos en Ranking y Fuerza.", "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
 
@@ -123,7 +162,7 @@ public class Interfaz extends JFrame {
                 int fuerza = Integer.parseInt(txtFuerzaJugador.getText().trim());
 
                 if (nombre.isEmpty()) {
-                    JOptionPane.showMessageDialog(null, "El nombre del jugador no puede estar vacío.");
+                    JOptionPane.showMessageDialog(this, "El nombre del jugador no puede estar vacío.");
                     return;
                 }
 
@@ -133,14 +172,14 @@ public class Interfaz extends JFrame {
                 txtRankingJugador.setText("");
                 txtFuerzaJugador.setText("");
             } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(null, "Ingresa números válidos para el ranking y la fuerza del jugador.", "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Ingresa números válidos para el jugador.", "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
 
         btnCrearDesdeBolsa.addActionListener(e -> {
             String nombreEquipo = txtNombreBolsa.getText().trim();
             if (nombreEquipo.isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Ingresa un nombre para el equipo de la bolsa.");
+                JOptionPane.showMessageDialog(this, "Ingresa un nombre para el equipo de la bolsa.");
                 return;
             }
             String mensaje = controller.handleFormarEquipoConJugadores(nombreEquipo);
@@ -151,12 +190,15 @@ public class Interfaz extends JFrame {
         btnVerEquipos.addActionListener(e -> {
             String listado = controller.obtenerEquiposTexto();
             areaResultados.append(listado);
+            tabbedPane.setSelectedIndex(1);
         });
 
         btnGenerarPartidos.addActionListener(e -> {
             try {
                 String resultadoPartidos = controller.handleCrearLlaves();
                 areaResultados.append(resultadoPartidos);
+                actualizarTablasTorneo();
+                tabbedPane.setSelectedIndex(0);
             } catch (Exception ex) {
                 areaResultados.append("\n❌ Ocurrió un error al generar los enfrentamientos.\n");
             }
@@ -164,43 +206,96 @@ public class Interfaz extends JFrame {
 
         btnIniciarPartido.addActionListener(e -> {
             if (controller.getTorneo().getLlaves().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Primero debes generar los enfrentamientos.");
+                JOptionPane.showMessageDialog(this, "Primero debes generar los enfrentamientos.");
                 return;
             }
 
             PartidoBasquet siguientePartido = controller.obtenerSiguientePartidoPendiente();
 
             if (siguientePartido != null) {
-                VentanaPartido ventanaPartido = new VentanaPartido(siguientePartido);
-                ventanaPartido.setVisible(true);
+                abrirVentanaPartidoConActualizacion(siguientePartido);
             } else {
                 String resultadoSiguienteRonda = controller.handleGenerarSiguienteRonda();
-                areaResultados.append(resultadoSiguienteRonda + "\n");
-                JOptionPane.showMessageDialog(this, resultadoSiguienteRonda, "Fase del Torneo", JOptionPane.INFORMATION_MESSAGE);
-
-                PartidoBasquet partidoFinal = controller.obtenerSiguientePartidoPendiente();
-                if (partidoFinal != null) {
-                    VentanaPartido ventanaPartido = new VentanaPartido(partidoFinal);
-                    ventanaPartido.setVisible(true);
+                
+                // Verificamos si el torneo ya terminó (el texto devuelto contiene "TORNEO FINALIZADO")
+                if (resultadoSiguienteRonda.contains("TORNEO FINALIZADO")) {
+                    actualizarTablasTorneo();
+                    
+                    List<PartidoBasquet> todasLasLlaves = controller.getTorneo().getLlaves();
+                    StringBuilder sb = new StringBuilder();
+                    sb.append("🏆 ").append(resultadoSiguienteRonda).append(" 🏆\n\n");
+                    sb.append("--- RECUENTO TOTAL DE PARTIDOS ---\n");
+                    
+                    for (PartidoBasquet p : todasLasLlaves) {
+                        String eqB = (p.getEquipoB() != null) ? p.getEquipoB().getNombre() : "LIBRE";
+                        String ganador = (p.getGanador() != null) ? p.getGanador().getNombre() : "Pendiente";
+                        sb.append("• ").append(p.getEquipoA().getNombre()).append(" (")
+                          .append(p.getPuntosA()).append(") vs ").append(eqB).append(" (")
+                          .append(p.getPuntosB()).append(") ➔ Ganador: ").append(ganador).append("\n");
+                    }
+                    
+                    areaResultados.append("\n" + sb.toString() + "\n");
+                    JOptionPane.showMessageDialog(this, sb.toString(), "¡Cuadro de Honor Final!", JOptionPane.INFORMATION_MESSAGE);
                 } else {
-                    JOptionPane.showMessageDialog(this, "¡El torneo ha finalizado por completo o ya no quedan partidos pendientes!", "Torneo Finalizado", JOptionPane.INFORMATION_MESSAGE);
+                    // Si se generó una nueva ronda con partidos pendientes
+                    PartidoBasquet nuevoPartidoRonda = controller.obtenerSiguientePartidoPendiente();
+                    if (nuevoPartidoRonda != null) {
+                        areaResultados.append(resultadoSiguienteRonda + "\n");
+                        actualizarTablasTorneo();
+                        JOptionPane.showMessageDialog(this, resultadoSiguienteRonda, "Fase del Torneo", JOptionPane.INFORMATION_MESSAGE);
+                        abrirVentanaPartidoConActualizacion(nuevoPartidoRonda);
+                    }
                 }
             }
         });
+    }
 
-        btnGuardar.addActionListener(e -> {
-            String resultado = controller.guardarDatosLocales();
-            areaResultados.append(resultado + "\n");
-            JOptionPane.showMessageDialog(null, resultado);
-        });
+    private void abrirVentanaPartidoConActualizacion(PartidoBasquet partido) {
+        VentanaPartido ventanaPartido = new VentanaPartido(partido);
+        ventanaPartido.addWindowListener(new WindowAdapter() {
+            public void windowClosed(WindowEvent e) {
+                actualizarTablasTorneo();
+            }
 
-        btnCargar.addActionListener(e -> {
-            String resultado = controller.cargarDatosLocales();
-            areaResultados.append("\n" + resultado + "\n");
-            areaResultados.append(controller.obtenerEquiposTexto());
-            areaResultados.append(controller.obtenerLlavesActualesTexto());
-            JOptionPane.showMessageDialog(null, resultado);
+            public void windowClosing(WindowEvent e) {
+                actualizarTablasTorneo();
+            }
         });
+        ventanaPartido.setVisible(true);
+    }
+
+    public void actualizarTablasTorneo() {
+        modeloPartidos.setRowCount(0);
+        modeloGanadores.setRowCount(0);
+
+        List<PartidoBasquet> llavesActuales = controller.getTorneo().getLlaves();
+        int contadorClasificados = 1;
+
+        for (PartidoBasquet p : llavesActuales) {
+            String eq1 = (p.getEquipoA() != null) ? p.getEquipoA().getNombre() : "Por definir";
+            String eq2 = (p.getEquipoB() != null) ? p.getEquipoB().getNombre() : "PASE LIBRE: Avanza a siguiente ronda por falta de rival.";            
+            int pts1 = p.getPuntosA();
+            int pts2 = p.getPuntosB();
+
+            boolean finalizado = (p.getGanador() != null);
+            String estadoPartido = finalizado ? "Finalizado" : "Pendiente";
+
+            modeloPartidos.addRow(new Object[]{
+                eq1,
+                finalizado ? pts1 : "-",
+                eq2,
+                finalizado ? pts2 : "-",
+                estadoPartido
+            });
+
+            if (finalizado) {
+                modeloGanadores.addRow(new Object[]{
+                    contadorClasificados++,
+                    p.getGanador().getNombre(),
+                    "Esperando sig. ronda"
+                });
+            }
+        }
     }
 
     public static void main(String[] args) {
