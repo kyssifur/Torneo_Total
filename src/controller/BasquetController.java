@@ -49,7 +49,7 @@ public class BasquetController {
 
     public String obtenerEquiposTexto() {
         if (torneo.getEquipos().isEmpty()) {
-            return "ℹ No hay equipos registrados todavía.\n";
+            return "- No hay equipos registrados todavía.\n";
         }
         StringBuilder sb = new StringBuilder("--- EQUIPOS INSCRITOS ---\n");
         for (Equipo eq : torneo.getEquipos()) {
@@ -60,7 +60,7 @@ public class BasquetController {
 
     public String obtenerLlavesActualesTexto() {
         if (torneo.getLlaves().isEmpty()) {
-            return "ℹ No hay llaves/enfrentamientos activos guardados.\n";
+            return "- No hay llaves/enfrentamientos activos guardados.\n";
         }
         StringBuilder sb = new StringBuilder("--- LLAVES CARGADAS ---\n");
         for (PartidoBasquet p : torneo.getLlaves()) {

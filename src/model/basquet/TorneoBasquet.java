@@ -80,7 +80,7 @@ public class TorneoBasquet extends TorneosEquipos implements Serializable {
         }
 
         if (clasificados.size() < 2) {
-            return "⚠ No hay suficientes equipos para continuar.";
+            return "No hay suficientes equipos para continuar.";
         }
 
         this.llaves.clear();
