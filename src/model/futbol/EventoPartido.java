@@ -1,11 +1,31 @@
 package model.futbol;
 
 /**
- * Evento ocurrido durante un partido de futbol (gol, tarjeta).
+ * Evento ocurrido durante un partido de futbol (gol, autogol, tarjeta).
  */
 public class EventoPartido {
 
-    public enum Tipo { GOL, TARJETA_AMARILLA, TARJETA_ROJA }
+    /**
+     * Tipos de evento. Los CSV guardan name() (por ejemplo TARJETA_AMARILLA),
+     * asi que toString() puede mostrar una etiqueta legible sin afectar los archivos.
+     */
+    public enum Tipo {
+        GOL("Gol"),
+        AUTOGOL("Autogol"),
+        TARJETA_AMARILLA("Tarjeta amarilla"),
+        TARJETA_ROJA("Tarjeta roja");
+
+        private final String etiqueta;
+
+        Tipo(String etiqueta) {
+            this.etiqueta = etiqueta;
+        }
+
+        @Override
+        public String toString() {
+            return etiqueta;
+        }
+    }
 
     private final Tipo tipo;
     private final JugadorFutbol jugador;
