@@ -27,7 +27,7 @@ import model.futbol.EventoPartido;
 import model.futbol.JugadorFutbol;
 import model.futbol.PartidoFutbol;
 
-/** Pestaña 2: fixture, resultados y eventos (goles y tarjetas) de cada partido. */
+/** Pestaña 2: fixture, resultados, penales y eventos (goles y tarjetas) de cada partido. */
 class PanelPartidos extends JPanel {
 
     /** Elemento del combo de jugadores: muestra equipo + jugador. */
@@ -59,6 +59,13 @@ class PanelPartidos extends JPanel {
     private final JSpinner spGolesA = UiUtil.spinner(0, 0, 99);
     private final JSpinner spGolesB = UiUtil.spinner(0, 0, 99);
     private final JButton btnResultado = new JButton("Guardar resultado");
+
+    // Penales (solo se habilitan si el partido ya se jugo y termino empatado)
+    private final JLabel lblPenalesA = new JLabel("Penales equipo A");
+    private final JLabel lblPenalesB = new JLabel("Penales equipo B");
+    private final JSpinner spPenalesA = UiUtil.spinner(0, 0, 30);
+    private final JSpinner spPenalesB = UiUtil.spinner(0, 0, 30);
+    private final JButton btnPenales = new JButton("Guardar penales");
 
     // Eventos
     private final JComboBox<EventoPartido.Tipo> cboTipo = new JComboBox<>(EventoPartido.Tipo.values());
@@ -99,6 +106,7 @@ class PanelPartidos extends JPanel {
         });
         btnFixture.addActionListener(e -> generarFixture());
         btnResultado.addActionListener(e -> guardarResultado());
+        btnPenales.addActionListener(e -> guardarPenales());
         btnEvento.addActionListener(e -> agregarEvento());
         actualizarDetalle();
     }
@@ -109,6 +117,9 @@ class PanelPartidos extends JPanel {
         UiUtil.fila(form, 0, lblEquipoA, spGolesA);
         UiUtil.fila(form, 1, lblEquipoB, spGolesB);
         UiUtil.filaBoton(form, 2, btnResultado);
+        UiUtil.fila(form, 3, lblPenalesA, spPenalesA);
+        UiUtil.fila(form, 4, lblPenalesB, spPenalesB);
+        UiUtil.filaBoton(form, 5, btnPenales);
 
         JPanel panel = new JPanel(new BorderLayout());
         panel.add(form, BorderLayout.NORTH);
@@ -149,6 +160,15 @@ class PanelPartidos extends JPanel {
         }
     }
 
+    private void guardarPenales() {
+        try {
+            controller.registrarPenales(tabla.getSelectedRow(), UiUtil.valor(spPenalesA), UiUtil.valor(spPenalesB));
+            refrescar();
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            UiUtil.aviso(this, ex);
+        }
+    }
+
     private void agregarEvento() {
         try {
             ItemJugador item = (ItemJugador) cboJugador.getSelectedItem();
@@ -173,11 +193,13 @@ class PanelPartidos extends JPanel {
         for (int i = 0; i < partidos.size(); i++) {
             PartidoFutbol p = partidos.get(i);
             boolean jugado = p.isJugado();
+            String estado = !jugado ? "Pendiente"
+                    : (p.isHuboPenales() ? "Jugado (pen. " + p.getPenalesA() + "-" + p.getPenalesB() + ")" : "Jugado");
             modeloPartidos.addRow(new Object[]{
                 i + 1, p.getEquipoA().getNombre(),
                 jugado ? String.valueOf(p.getGolesA()) : "-",
                 jugado ? String.valueOf(p.getGolesB()) : "-",
-                p.getEquipoB().getNombre(), jugado ? "Jugado" : "Pendiente"});
+                p.getEquipoB().getNombre(), estado});
         }
         btnFixture.setEnabled(!controller.fixtureGenerado() && controller.getEquipos().size() >= 2);
         if (seleccionada >= 0 && seleccionada < partidos.size()) {
@@ -187,7 +209,7 @@ class PanelPartidos extends JPanel {
         }
     }
 
-    /** Actualiza los paneles de resultado y eventos segun el partido seleccionado. */
+    /** Actualiza los paneles de resultado, penales y eventos segun el partido seleccionado. */
     private void actualizarDetalle() {
         int fila = tabla.getSelectedRow();
         modeloEventos.clear();
@@ -197,9 +219,14 @@ class PanelPartidos extends JPanel {
         if (fila < 0 || fila >= partidos.size()) {
             lblEquipoA.setText("Equipo A");
             lblEquipoB.setText("Equipo B");
+            lblPenalesA.setText("Penales equipo A");
+            lblPenalesB.setText("Penales equipo B");
             spGolesA.setEnabled(false);
             spGolesB.setEnabled(false);
             btnResultado.setEnabled(false);
+            spPenalesA.setEnabled(false);
+            spPenalesB.setEnabled(false);
+            btnPenales.setEnabled(false);
             btnEvento.setEnabled(false);
             return;
         }
@@ -212,6 +239,18 @@ class PanelPartidos extends JPanel {
         spGolesA.setEnabled(!p.isJugado());
         spGolesB.setEnabled(!p.isJugado());
         btnResultado.setEnabled(!p.isJugado());
+
+        // Penales: solo tras un empate y una unica vez
+        boolean puedePenales = p.isJugado() && p.getGolesA() == p.getGolesB() && !p.isHuboPenales();
+        lblPenalesA.setText("Penales " + p.getEquipoA().getNombre());
+        lblPenalesB.setText("Penales " + p.getEquipoB().getNombre());
+        spPenalesA.setValue(p.isHuboPenales() ? p.getPenalesA() : 0);
+        spPenalesB.setValue(p.isHuboPenales() ? p.getPenalesB() : 0);
+        spPenalesA.setEnabled(puedePenales);
+        spPenalesB.setEnabled(puedePenales);
+        btnPenales.setEnabled(puedePenales);
+        btnPenales.setToolTipText(puedePenales ? null
+                : "Los penales solo se registran en un partido jugado que terminó empatado");
 
         for (Equipo equipo : new Equipo[]{p.getEquipoA(), p.getEquipoB()}) {
             if (equipo instanceof EquipoFutbol) {

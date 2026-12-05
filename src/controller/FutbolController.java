@@ -1,10 +1,12 @@
 package controller;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 
 import model.Equipo;
 import model.futbol.EquipoFutbol;
 import model.futbol.EventoPartido;
+import model.futbol.FilaGoleadorFutbol;
 import model.futbol.FilaPosicionFutbol;
 import model.futbol.JugadorFutbol;
 import model.futbol.PartidoFutbol;
@@ -110,33 +112,65 @@ public class FutbolController {
         guardar();
     }
 
-    public void agregarEvento(int indicePartido, EventoPartido.Tipo tipo, JugadorFutbol jugador, int minuto) {
-        if (indicePartido < 0 || indicePartido >= torneo.getPartidos().size()) {
-            throw new IllegalArgumentException("Selecciona un partido");
-        }
-        torneo.getPartidos().get(indicePartido).agregarEvento(new EventoPartido(tipo, jugador, minuto));
+    /** Registra la tanda de penales de un partido que termino empatado. */
+    public void registrarPenales(int indicePartido, int penalesA, int penalesB) {
+        PartidoFutbol partido = partidoEn(indicePartido);
+        partido.registrarPenales(penalesA, penalesB);
         guardar();
     }
 
-    // ---------- Tabla ----------
+    public void agregarEvento(int indicePartido, EventoPartido.Tipo tipo, JugadorFutbol jugador, int minuto) {
+        partidoEn(indicePartido).agregarEvento(new EventoPartido(tipo, jugador, minuto));
+        guardar();
+    }
+
+    private PartidoFutbol partidoEn(int indicePartido) {
+        ArrayList<PartidoFutbol> partidos = torneo.getPartidos();
+        if (indicePartido < 0 || indicePartido >= partidos.size()) {
+            throw new IllegalArgumentException("Selecciona un partido");
+        }
+        return partidos.get(indicePartido);
+    }
+
+    // ---------- Tablas ----------
 
     public ArrayList<FilaPosicionFutbol> getTabla() {
         return torneo.calcularTabla();
     }
 
+    /** Jugadores con al menos un gol, de mayor a menor (desempate por nombre). */
+    public ArrayList<FilaGoleadorFutbol> getGoleadores() {
+        ArrayList<FilaGoleadorFutbol> lista = new ArrayList<>();
+        for (EquipoFutbol e : getEquipos()) {
+            for (JugadorFutbol j : e.getPlantel()) {
+                if (j.getGoles() > 0) {
+                    lista.add(new FilaGoleadorFutbol(e.getNombre(), j));
+                }
+            }
+        }
+        lista.sort(Comparator.comparingInt(FilaGoleadorFutbol::getGoles).reversed()
+                .thenComparing(f -> f.getJugador().getNombre()));
+        return lista;
+    }
+
     // ---------- Utilidad para probar la GUI ----------
 
-    //Genera equipos y roles para ejemplo automático
+    /** Genera 4 facultades de la UNSA con 11 jugadores cada una (camisetas 1 a 11). */
     public void cargarDatosEjemplo() {
-        String[] nombres = {"Nankatsu SC", "Secundaria Raimon", "Blue Lock Eleven", "Esperion Tokyo City"};
-        String[] posiciones = {"Portero", "Defensa", "Mediocampista", "Delantero"};
-        int[] camisetas = {1, 4, 8, 9};
-        for (int t = 0; t < nombres.length; t++) {
-            EquipoFutbol equipo = new EquipoFutbol(nombres[t], t + 1, 80 - t * 5);
+        String[] facultades = {"Ing. Sistemas", "Ing. Mecánica", "Derecho", "Medicina"};
+        String[] siglas = {"SIS", "MEC", "DER", "MED"};
+        String[] posiciones = {
+            "Portero", "Defensa", "Defensa", "Defensa", "Defensa",
+            "Mediocampista", "Mediocampista", "Mediocampista",
+            "Delantero", "Delantero", "Delantero"
+        };
+        for (int t = 0; t < facultades.length; t++) {
+            EquipoFutbol equipo = new EquipoFutbol(facultades[t], t + 1, 80 - t * 5);
             for (int i = 0; i < posiciones.length; i++) {
                 equipo.addJugador(new JugadorFutbol(
-                        posiciones[i] + " " + nombres[t], "F" + (t * 10 + i + 1),
-                        posiciones[i], camisetas[i], true));
+                        posiciones[i] + " " + siglas[t] + " " + (i + 1),
+                        siglas[t] + "-" + String.format("%02d", i + 1),
+                        posiciones[i], i + 1, true));
             }
             torneo.registrarEquipoExistente(equipo);
         }
