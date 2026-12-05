@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 
 import model.Equipo;
-
+import model.Jugador;
 /**
  * Torneo de futbol en formato liga (todos contra todos, una vuelta).
  * Formato y reglas de puntos son SUPUESTOS iniciales a confirmar con el equipo.
@@ -35,12 +35,16 @@ public class TorneoFutbol {
         if (nuevo == null) {
             throw new IllegalArgumentException("El equipo no puede ser nulo");
         }
-        for (Equipo inscrito : equipos) {
-            if (inscrito.getNombre().equalsIgnoreCase(nuevo.getNombre())) {
-                throw new IllegalArgumentException("El equipo " + nuevo.getNombre() + " ya esta inscrito");
+        for (Jugador nuevoJugador : nuevo.getJugadores()) {
+            for (Equipo inscrito : equipos) {
+                for (Jugador existente : inscrito.getJugadores()) {
+                    if (existente.getId().equals(nuevoJugador.getId())) {
+                        throw new IllegalArgumentException("El ID " + nuevoJugador.getId()
+                                + " ya lo usa un jugador de " + inscrito.getNombre());
+                    }
+                }
             }
         }
-        equipos.add(nuevo);
     }
 
     /** Genera todos los partidos: cada equipo juega una vez contra los demas. */
