@@ -88,7 +88,7 @@ public class FutbolController {
         if (equipo == null) {
             throw new IllegalArgumentException("Primero selecciona un equipo");
         }
-        equipo.addJugador(new JugadorFutbol(nombre.trim(), id.trim(), posicion, camiseta, titular));
+        torneo.agregarJugador(equipo, new JugadorFutbol(nombre.trim(), id.trim(), posicion, camiseta, titular));
         guardar();
     }
 
@@ -121,6 +121,15 @@ public class FutbolController {
 
     public void agregarEvento(int indicePartido, EventoPartido.Tipo tipo, JugadorFutbol jugador, int minuto) {
         partidoEn(indicePartido).agregarEvento(new EventoPartido(tipo, jugador, minuto));
+        guardar();
+    }
+
+    /** Quita un evento del partido (y devuelve las estadisticas del jugador a su valor anterior). */
+    public void quitarEvento(int indicePartido, EventoPartido evento) {
+        if (evento == null) {
+            throw new IllegalArgumentException("Selecciona un evento de la lista");
+        }
+        partidoEn(indicePartido).quitarEvento(evento);
         guardar();
     }
 

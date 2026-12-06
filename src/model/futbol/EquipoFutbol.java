@@ -6,9 +6,11 @@ import model.Jugador;
 
 /**
  * Equipo de futbol: hereda de Equipo y agrega las reglas del deporte
- * (solo JugadorFutbol, sin ids ni camisetas repetidos).
+ * (solo JugadorFutbol, sin ids ni camisetas repetidos, maximo 11 titulares).
  */
 public class EquipoFutbol extends Equipo {
+
+    public static final int MAX_TITULARES = 11;
 
     public EquipoFutbol(String nombre) {
         super(nombre);
@@ -18,6 +20,7 @@ public class EquipoFutbol extends Equipo {
         super(nombre, ranking, nivelFuerza);
     }
 
+    @Override
     public void addJugador(Jugador j) {
         if (!(j instanceof JugadorFutbol)) {
             throw new IllegalArgumentException("Un equipo de futbol solo acepta JugadorFutbol");
@@ -31,7 +34,21 @@ public class EquipoFutbol extends Equipo {
                 throw new IllegalArgumentException("El numero de camiseta " + nuevo.getNumeroCamiseta() + " ya esta en uso");
             }
         }
+        if (nuevo.isTitular() && contarTitulares() >= MAX_TITULARES) {
+            throw new IllegalArgumentException("Ya hay " + MAX_TITULARES
+                    + " titulares: registra a este jugador como suplente");
+        }
         super.addJugador(nuevo);
+    }
+
+    public int contarTitulares() {
+        int total = 0;
+        for (JugadorFutbol j : getPlantel()) {
+            if (j.isTitular()) {
+                total++;
+            }
+        }
+        return total;
     }
 
     //Plantel tipado como JugadorFutbol 

@@ -75,8 +75,7 @@ public class TorneoBasquet extends TorneosEquipos implements Serializable {
         this.equiposLibres.clear();
 
         if (clasificados.size() == 1) {
-            this.llaves.clear();
-            return "¡TORNEO FINALIZADO! EL GRAN CAMPEÓN ES: " + clasificados.get(0).getNombre().toUpperCase() + " 🏆";
+            return "¡TORNEO FINALIZADO! EL CAMPEÓN ES: " + clasificados.get(0).getNombre().toUpperCase() + " 🏆";
         }
 
         if (clasificados.size() < 2) {

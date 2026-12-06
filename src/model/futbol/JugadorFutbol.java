@@ -8,6 +8,7 @@ import model.Jugador;
 public class JugadorFutbol extends Jugador {
 
     private int goles;
+    private int autogoles;
     private int tarjetasAmarillas;
     private int tarjetasRojas;
     private boolean titular;
@@ -22,6 +23,10 @@ public class JugadorFutbol extends Jugador {
         goles++;
     }
 
+    public void registrarAutogol() {
+        autogoles++;
+    }
+
     public void registrarTarjetaAmarilla() {
         tarjetasAmarillas++;
     }
@@ -30,8 +35,37 @@ public class JugadorFutbol extends Jugador {
         tarjetasRojas++;
     }
 
+    // Se usan al eliminar un evento de un partido (nunca bajan de cero).
+    public void quitarGol() {
+        if (goles > 0) {
+            goles--;
+        }
+    }
+
+    public void quitarAutogol() {
+        if (autogoles > 0) {
+            autogoles--;
+        }
+    }
+
+    public void quitarTarjetaAmarilla() {
+        if (tarjetasAmarillas > 0) {
+            tarjetasAmarillas--;
+        }
+    }
+
+    public void quitarTarjetaRoja() {
+        if (tarjetasRojas > 0) {
+            tarjetasRojas--;
+        }
+    }
+
     public int getGoles() {
         return goles;
+    }
+
+    public int getAutogoles() {
+        return autogoles;
     }
 
     public int getTarjetasAmarillas() {
@@ -52,7 +86,8 @@ public class JugadorFutbol extends Jugador {
 
     @Override
     public String toString() {
-        return super.toString() + " [goles=" + goles + ", amarillas=" + tarjetasAmarillas
+        return super.toString() + " [goles=" + goles + (autogoles > 0 ? ", autogoles=" + autogoles : "")
+                + ", amarillas=" + tarjetasAmarillas
                 + ", rojas=" + tarjetasRojas + (titular ? ", titular" : "") + "]";
     }
 }

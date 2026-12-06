@@ -73,6 +73,7 @@ class PanelPartidos extends JPanel {
     private final JComboBox<ItemJugador> cboJugador = new JComboBox<>(modeloJugadores);
     private final JSpinner spMinuto = UiUtil.spinner(1, 0, 130);
     private final JButton btnEvento = new JButton("Agregar evento");
+    private final JButton btnQuitarEvento = new JButton("Quitar evento seleccionado");
     private final DefaultListModel<EventoPartido> modeloEventos = new DefaultListModel<>();
     private final JList<EventoPartido> listaEventos = new JList<>(modeloEventos);
 
@@ -91,6 +92,8 @@ class PanelPartidos extends JPanel {
         tabla.getColumnModel().getColumn(0).setMaxWidth(50);
         UiUtil.centrar(tabla, 0, 2, 3, 5);
 
+        listaEventos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
         JPanel inferior = new JPanel(new GridLayout(1, 2, 10, 0));
         inferior.add(crearPanelResultado());
         inferior.add(crearPanelEventos());
@@ -104,10 +107,16 @@ class PanelPartidos extends JPanel {
                 actualizarDetalle();
             }
         });
+        listaEventos.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                btnQuitarEvento.setEnabled(listaEventos.getSelectedValue() != null);
+            }
+        });
         btnFixture.addActionListener(e -> generarFixture());
         btnResultado.addActionListener(e -> guardarResultado());
         btnPenales.addActionListener(e -> guardarPenales());
         btnEvento.addActionListener(e -> agregarEvento());
+        btnQuitarEvento.addActionListener(e -> quitarEvento());
         actualizarDetalle();
     }
 
@@ -133,14 +142,27 @@ class PanelPartidos extends JPanel {
         UiUtil.fila(form, 2, "Minuto", spMinuto);
         UiUtil.filaBoton(form, 3, btnEvento);
 
+        JPanel pie = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        pie.add(btnQuitarEvento);
+
         JPanel panel = new JPanel(new BorderLayout(0, 6));
         panel.setBorder(BorderFactory.createTitledBorder("Eventos del partido (goles y tarjetas)"));
         panel.add(form, BorderLayout.NORTH);
         panel.add(new JScrollPane(listaEventos), BorderLayout.CENTER);
+        panel.add(pie, BorderLayout.SOUTH);
         return panel;
     }
 
     // ---------- Acciones ----------
+
+    /** Fila seleccionada de la tabla; si no hay ninguna avisa con un mensaje claro. */
+    private int partidoSeleccionado() {
+        int fila = tabla.getSelectedRow();
+        if (fila < 0) {
+            throw new IllegalArgumentException("Selecciona un partido de la tabla");
+        }
+        return fila;
+    }
 
     private void generarFixture() {
         try {
@@ -153,7 +175,7 @@ class PanelPartidos extends JPanel {
 
     private void guardarResultado() {
         try {
-            controller.registrarResultado(tabla.getSelectedRow(), UiUtil.valor(spGolesA), UiUtil.valor(spGolesB));
+            controller.registrarResultado(partidoSeleccionado(), UiUtil.valor(spGolesA), UiUtil.valor(spGolesB));
             refrescar();
         } catch (IllegalArgumentException | IllegalStateException ex) {
             UiUtil.aviso(this, ex);
@@ -162,7 +184,7 @@ class PanelPartidos extends JPanel {
 
     private void guardarPenales() {
         try {
-            controller.registrarPenales(tabla.getSelectedRow(), UiUtil.valor(spPenalesA), UiUtil.valor(spPenalesB));
+            controller.registrarPenales(partidoSeleccionado(), UiUtil.valor(spPenalesA), UiUtil.valor(spPenalesB));
             refrescar();
         } catch (IllegalArgumentException | IllegalStateException ex) {
             UiUtil.aviso(this, ex);
@@ -175,8 +197,17 @@ class PanelPartidos extends JPanel {
             if (item == null) {
                 throw new IllegalArgumentException("No hay jugadores en este partido");
             }
-            controller.agregarEvento(tabla.getSelectedRow(), (EventoPartido.Tipo) cboTipo.getSelectedItem(),
+            controller.agregarEvento(partidoSeleccionado(), (EventoPartido.Tipo) cboTipo.getSelectedItem(),
                     item.jugador, UiUtil.valor(spMinuto));
+            actualizarDetalle();
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            UiUtil.aviso(this, ex);
+        }
+    }
+
+    private void quitarEvento() {
+        try {
+            controller.quitarEvento(partidoSeleccionado(), listaEventos.getSelectedValue());
             actualizarDetalle();
         } catch (IllegalArgumentException | IllegalStateException ex) {
             UiUtil.aviso(this, ex);
@@ -214,6 +245,7 @@ class PanelPartidos extends JPanel {
         int fila = tabla.getSelectedRow();
         modeloEventos.clear();
         modeloJugadores.removeAllElements();
+        btnQuitarEvento.setEnabled(false);
 
         ArrayList<PartidoFutbol> partidos = controller.getPartidos();
         if (fila < 0 || fila >= partidos.size()) {
@@ -259,7 +291,8 @@ class PanelPartidos extends JPanel {
                 }
             }
         }
-        btnEvento.setEnabled(modeloJugadores.getSize() > 0);
+        btnEvento.setEnabled(modeloJugadores.getSize() > 0 && p.isJugado());
+        btnEvento.setToolTipText(p.isJugado() ? null : "Registra primero el resultado del partido");
         for (EventoPartido ev : p.getEventos()) {
             modeloEventos.addElement(ev);
         }

@@ -64,11 +64,15 @@ public class BasquetController {
         }
         StringBuilder sb = new StringBuilder("--- LLAVES CARGADAS ---\n");
         for (PartidoBasquet p : torneo.getLlaves()) {
+            String ganadorNombre = (p.getGanador() != null) ? p.getGanador().getNombre() : "Por definir";
             String estado = (p.getGanador() != null) 
-                ? " [Ganador: " + p.getGanador().getNombre() + "]" 
+                ? " [Ganador: " + ganadorNombre + "]" 
                 : " [Pendiente por jugar]";
+            
+            String eqB = (p.getEquipoB() != null) ? p.getEquipoB().getNombre() : "LIBRE";
+            
             sb.append("🏀 ").append(p.getEquipoA().getNombre())
-              .append(" vs ").append(p.getEquipoB().getNombre())
+              .append(" vs ").append(eqB)
               .append(estado).append("\n");
         }
         return sb.toString();
@@ -94,5 +98,7 @@ public class BasquetController {
         }
     }
 
-    public TorneoBasquet getTorneo() { return this.torneo; }
+    public TorneoBasquet getTorneo() { 
+        return this.torneo; 
+    }
 }

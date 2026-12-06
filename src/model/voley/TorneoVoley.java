@@ -19,8 +19,8 @@ public class TorneoVoley {
         this.equipos = new ArrayList<Equipo>();
         this.grupos = new ArrayList<Grupo>();
         this.llaves = new ArrayList<PartidoVoley>();
-        this.rutaArchivo = "voley.csv";
-        this.rutaLlaves = "llaves_voley.csv";
+        this.rutaArchivo = "datos/voley/voley.csv";
+        this.rutaLlaves = "datos/voley/llaves_voley.csv";
         cargarArchivo();
         cargarLlavesArchivo();
     }
@@ -144,6 +144,10 @@ public class TorneoVoley {
 
     public void guardarArchivo() {
         try {
+            File carpeta = new File("datos/voley");
+            if (!carpeta.exists()) {
+                carpeta.mkdirs();
+            }
             PrintWriter fileOut = new PrintWriter(rutaArchivo);
             for (int i = 0; i < equipos.size(); i++) {
                 Equipo eq = equipos.get(i);
@@ -180,6 +184,10 @@ public class TorneoVoley {
 
     public void guardarLlavesArchivo() {
         try {
+            File carpeta = new File("datos/voley");
+            if (!carpeta.exists()) {
+                carpeta.mkdirs();
+            }
             PrintWriter fileOut = new PrintWriter(rutaLlaves);
             for (int i = 0; i < llaves.size(); i++) {
                 PartidoVoley p = llaves.get(i);
