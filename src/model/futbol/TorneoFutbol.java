@@ -6,9 +6,10 @@ import java.util.HashMap;
 
 import model.Equipo;
 import model.Jugador;
+
 /**
  * Torneo de futbol en formato liga (todos contra todos, una vuelta).
- * Formato y reglas de puntos son SUPUESTOS iniciales a confirmar con el equipo.
+ * Puntos: 3 por victoria y 1 por empate.
  * No imprime nada por consola: devuelve datos para que la vista (GUI) los muestre.
  */
 public class TorneoFutbol {
@@ -35,16 +36,57 @@ public class TorneoFutbol {
         if (nuevo == null) {
             throw new IllegalArgumentException("El equipo no puede ser nulo");
         }
+        for (Equipo inscrito : equipos) {
+            if (inscrito == nuevo) {
+                throw new IllegalArgumentException("El equipo " + nuevo.getNombre() + " ya esta inscrito");
+            }
+            if (inscrito.getNombre().equalsIgnoreCase(nuevo.getNombre())) {
+                throw new IllegalArgumentException("Ya existe un equipo llamado " + nuevo.getNombre());
+            }
+        }
         for (Jugador nuevoJugador : nuevo.getJugadores()) {
-            for (Equipo inscrito : equipos) {
-                for (Jugador existente : inscrito.getJugadores()) {
-                    if (existente.getId().equals(nuevoJugador.getId())) {
-                        throw new IllegalArgumentException("El ID " + nuevoJugador.getId()
-                                + " ya lo usa un jugador de " + inscrito.getNombre());
-                    }
+            Equipo duenio = equipoConJugadorId(nuevoJugador.getId());
+            if (duenio != null) {
+                throw new IllegalArgumentException("El ID " + nuevoJugador.getId()
+                        + " ya lo usa un jugador de " + duenio.getNombre());
+            }
+        }
+        equipos.add(nuevo);
+    }
+
+    /** Agrega un jugador a un equipo inscrito, verificando que su ID no exista en ningun equipo del torneo. */
+    public void agregarJugador(EquipoFutbol equipo, JugadorFutbol jugador) {
+        if (equipo == null || jugador == null) {
+            throw new IllegalArgumentException("Equipo y jugador son obligatorios");
+        }
+        boolean inscrito = false;
+        for (Equipo e : equipos) {
+            if (e == equipo) {
+                inscrito = true;
+                break;
+            }
+        }
+        if (!inscrito) {
+            throw new IllegalArgumentException("El equipo " + equipo.getNombre() + " no esta inscrito en el torneo");
+        }
+        Equipo duenio = equipoConJugadorId(jugador.getId());
+        if (duenio != null) {
+            throw new IllegalArgumentException("El ID " + jugador.getId()
+                    + " ya lo usa un jugador de " + duenio.getNombre());
+        }
+        equipo.addJugador(jugador);
+    }
+
+    /** Equipo que ya tiene un jugador con ese ID, o null si el ID esta libre. */
+    private Equipo equipoConJugadorId(String id) {
+        for (Equipo e : equipos) {
+            for (Jugador j : e.getJugadores()) {
+                if (j.getId().equals(id)) {
+                    return e;
                 }
             }
         }
+        return null;
     }
 
     /** Genera todos los partidos: cada equipo juega una vez contra los demas. */
@@ -66,7 +108,7 @@ public class TorneoFutbol {
     /** Registra el resultado del partido en la posicion indicada del fixture. */
     public void registrarResultado(int indicePartido, int golesA, int golesB) {
         if (indicePartido < 0 || indicePartido >= partidos.size()) {
-            throw new IllegalArgumentException("No existe el partido " + indicePartido);
+            throw new IllegalArgumentException("Selecciona un partido");
         }
         if (golesA < 0 || golesB < 0) {
             throw new IllegalArgumentException("Los goles no pueden ser negativos");
