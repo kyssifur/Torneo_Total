@@ -12,7 +12,9 @@ import java.util.stream.Collectors;
 /** Convierte un torneo en filas CSV y viceversa. No accede al disco. */
 public final class MapeadorTorneoTT {
     static final String DEPORTE = "Tenis de Mesa";
-    private static final String VERSION = "1";
+    /** Versión que se escribe. La 1 (sin puntos por set) todavía se puede leer. */
+    private static final String VERSION = "2";
+    private static final String VERSION_SIN_PUNTOS = "1";
     private static final String ETAPA_GRUPOS = "GRUPOS";
     private static final String ETAPA_LLAVES = "LLAVES";
 
@@ -20,7 +22,7 @@ public final class MapeadorTorneoTT {
         TORNEO("torneo.csv", "version", "id", "deporte", "nombre", "fecha_inicio", "fecha_fin", "fase"),
         JUGADORES("jugadores.csv", "jugador_id", "nombre", "nivel_fuerza", "ranking"),
         GRUPOS("grupos.csv", "grupo", "jugador_id"),
-        PARTIDOS("partidos.csv", "partido_id", "etapa", "jugador_a_id", "jugador_b_id", "jugado", "sets_a", "sets_b"),
+        PARTIDOS("partidos.csv", "partido_id", "etapa", "jugador_a_id", "jugador_b_id", "jugado", "sets_a", "sets_b", "detalle_sets"),
         LLAVES("llaves.csv", "ronda", "posicion", "bye", "jugador_a_id", "jugador_b_id", "partido_id"),
         CLASIFICADOS("clasificados.csv", "jugador_id", "grupo", "posicion");
 
@@ -91,7 +93,7 @@ public final class MapeadorTorneoTT {
 
     private static String[] filaPartido(PartidoTT p, String etapa) {
         return fila(p.getIdPartido(), etapa, p.getJugadorA().getId(), p.getJugadorB().getId(),
-            p.estaJugado(), p.getSetsA(), p.getSetsB());
+            p.estaJugado(), p.getSetsA(), p.getSetsB(), SetTT.aTexto(p.getSets()));
     }
 
     private static String[] fila(Object... valores) {
@@ -115,6 +117,14 @@ public final class MapeadorTorneoTT {
     }
 
     static TorneosIndividual aTorneo(Map<Tabla, List<String[]>> datos) {
+        List<String[]> partidos = datos.get(Tabla.PARTIDOS);
+        for (int i = 0; i < partidos.size(); i++) {
+            // Archivos de la versión 1: sin la columna detalle_sets.
+            if (partidos.get(i).length == Tabla.PARTIDOS.columnas.length - 1) {
+                partidos.set(i, Arrays.copyOf(partidos.get(i), Tabla.PARTIDOS.columnas.length));
+                partidos.get(i)[Tabla.PARTIDOS.columnas.length - 1] = "";
+            }
+        }
         datos.forEach((tabla, filas) -> filas.forEach(
             f -> ArchivosCsv.exigirColumnas(f, tabla.columnas.length, tabla.archivo)));
         try {
@@ -162,7 +172,7 @@ public final class MapeadorTorneoTT {
             }
             PartidoTT p = PartidoTT.restaurar(idPartido,
                 buscarJugador(jugadores, f[2]), buscarJugador(jugadores, f[3]), booleano(f[4]),
-                numero(f[5], Tabla.PARTIDOS, 5), numero(f[6], Tabla.PARTIDOS, 6));
+                numero(f[5], Tabla.PARTIDOS, 5), numero(f[6], Tabla.PARTIDOS, 6), SetTT.desdeTexto(f[7]));
             if (ETAPA_GRUPOS.equals(f[1])) partidosGrupo.add(p);
             else if (ETAPA_LLAVES.equals(f[1])) partidosLlaves.put(idPartido, p);
             else throw new PersistenciaException("Etapa desconocida en partidos.csv: " + f[1]);
@@ -231,7 +241,7 @@ public final class MapeadorTorneoTT {
         }
         String[] f = filas.get(0);
         ArchivosCsv.exigirColumnas(f, Tabla.TORNEO.columnas.length, Tabla.TORNEO.archivo);
-        if (!VERSION.equals(f[0])) {
+        if (!VERSION.equals(f[0]) && !VERSION_SIN_PUNTOS.equals(f[0])) {
             throw new PersistenciaException("Versión de archivo no soportada: " + f[0]);
         }
         return f;
