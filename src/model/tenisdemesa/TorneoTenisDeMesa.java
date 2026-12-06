@@ -114,16 +114,23 @@ public class TorneoTenisDeMesa {
     }
 
     // ------------------------------------------------------------------ resultados
-    /** Registra marcador y aplica puntos de ranking; si hay cuadro, hace avanzar a los ganadores. */
-    public void registrarResultado(PartidoTT partido, int setsA, int setsB) {
-        partido.registrarMarcador(setsA, setsB);
+    /**
+     * Registra el resultado a partir de los puntos de cada set (los sets y el ganador se calculan solos)
+     * y aplica puntos de ranking; si hay cuadro, hace avanzar a los ganadores.
+     */
+    public void registrarResultado(PartidoTT partido, List<SetTT> sets) {
+        if (!partidosGrupo.contains(partido) && !getLlaves().contains(partido)) {
+            throw new IllegalArgumentException("El partido no pertenece a este torneo.");
+        }
+        partido.registrarSets(sets);
         partido.registrarPuntos();
         ranking.calcular(jugadores);
         if (cuadro != null) cuadro.actualizar();
     }
 
     // ------------------------------------------------------------------ tablas
-    private int victorias(JugadorTT j) {
+    /** Victorias del jugador en la fase de grupos. */
+    public int victorias(JugadorTT j) {
         int v = 0;
         for (PartidoTT p : partidosGrupo) {
             if (p.estaJugado() && p.getGanador().equals(j)) v++;
@@ -131,7 +138,8 @@ public class TorneoTenisDeMesa {
         return v;
     }
 
-    private int diferenciaSets(JugadorTT j) {
+    /** Sets ganados menos sets perdidos en la fase de grupos. */
+    public int diferenciaSets(JugadorTT j) {
         int d = 0;
         for (PartidoTT p : partidosGrupo) {
             if (!p.estaJugado()) continue;
@@ -141,12 +149,24 @@ public class TorneoTenisDeMesa {
         return d;
     }
 
-    /** Tabla de un grupo: victorias, diferencia de sets y nivel de fuerza. */
+    /** Puntos anotados menos puntos recibidos en la fase de grupos (solo partidos con detalle). */
+    public int diferenciaPuntos(JugadorTT j) {
+        int d = 0;
+        for (PartidoTT p : partidosGrupo) {
+            if (!p.estaJugado()) continue;
+            if (p.getJugadorA().equals(j)) d += p.getPuntosA() - p.getPuntosB();
+            else if (p.getJugadorB().equals(j)) d += p.getPuntosB() - p.getPuntosA();
+        }
+        return d;
+    }
+
+    /** Tabla de un grupo: victorias, diferencia de sets, diferencia de puntos y nivel de fuerza. */
     public List<JugadorTT> tablaGrupo(List<JugadorTT> grupo) {
         List<JugadorTT> tabla = new ArrayList<>(grupo);
         tabla.sort(Comparator
             .comparingInt(this::victorias).reversed()
             .thenComparing(Comparator.comparingInt(this::diferenciaSets).reversed())
+            .thenComparing(Comparator.comparingInt(this::diferenciaPuntos).reversed())
             .thenComparing(Comparator.comparingInt(JugadorTT::getNivelFuerza).reversed()));
         return tabla;
     }
@@ -161,8 +181,8 @@ public class TorneoTenisDeMesa {
             System.out.println("=== GRUPO " + (char) ('A' + g) + " ===");
             int pos = 1;
             for (JugadorTT j : tablaGrupo(grupos.get(g))) {
-                System.out.printf("  %d. %-15s V:%d  Dif.sets:%+d  (fuerza %d)%n",
-                    pos++, j.getNombre(), victorias(j), diferenciaSets(j), j.getNivelFuerza());
+                System.out.printf("  %d. %-15s V:%d  Dif.sets:%+d  Dif.puntos:%+d  (fuerza %d)%n",
+                    pos++, j.getNombre(), victorias(j), diferenciaSets(j), diferenciaPuntos(j), j.getNivelFuerza());
             }
         }
         System.out.println("--- Partidos de grupo ---");
