@@ -30,7 +30,7 @@ class PanelTabla extends JPanel {
         UiUtil.centrar(tabla, 0, 2, 3, 4, 5, 6, 7, 8, 9);
         add(new JScrollPane(tabla), BorderLayout.CENTER);
         add(new JLabel("Orden: puntos, diferencia de goles y goles a favor. "
-                + "3 puntos por victoria y 1 por empate (a confirmar con el equipo)."), BorderLayout.SOUTH);
+                + "3 puntos por victoria y 1 por empate."), BorderLayout.SOUTH);
     }
 
     void refrescar() {
