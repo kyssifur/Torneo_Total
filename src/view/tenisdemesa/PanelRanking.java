@@ -27,7 +27,8 @@ public class PanelRanking extends JPanel {
         tarjeta.add(lblCampeon, BorderLayout.NORTH);
         tabla.setRowSelectionAllowed(false);
         tabla.setFocusable(false);
-        Estilo.anchoColumnas(tabla, 60, 300, 90, 80, 90);
+        tabla.getColumnModel().getColumn(3).setCellRenderer(EstrellasFuerza.celda());
+        Estilo.anchoColumnas(tabla, 60, 280, 90, 100, 90);
         tarjeta.add(new JScrollPane(tabla), BorderLayout.CENTER);
 
         JLabel nota = new JLabel("<html>Cada victoria suma " + PartidoTT.PUNTOS_VICTORIA + " puntos y cada derrota "

@@ -102,16 +102,18 @@ public class PanelGrupos extends JPanel {
             + "  (" + grupo.size() + " jugadores)"), BorderLayout.NORTH);
 
         // ---- tabla de posiciones
-        DefaultTableModel modelo = Estilo.modelo("Pos", "Jugador", "V", "Dif. sets", "Fuerza");
+        DefaultTableModel modelo = Estilo.modelo("Pos", "Jugador", "V", "Dif. sets", "Dif. puntos", "Fuerza");
         int pos = 1;
         for (JugadorTT j : t.tablaGrupo(grupo)) {
-            modelo.addRow(new Object[]{pos++, j.getNombre(), victorias(t, j),
-                String.format("%+d", difSets(t, j)), j.getNivelFuerza()});
+            modelo.addRow(new Object[]{pos++, j.getNombre(), t.victorias(j),
+                String.format("%+d", t.diferenciaSets(j)), String.format("%+d", t.diferenciaPuntos(j)),
+                j.getNivelFuerza()});
         }
         JTable tabla = Estilo.tabla(modelo, fila -> (resaltar && fila < 2) ? Estilo.VERDE_SUAVE : null, 1);
         tabla.setFocusable(false);
         tabla.setRowSelectionAllowed(false);
-        Estilo.anchoColumnas(tabla, 40, 170, 35, 70, 60);
+        tabla.getColumnModel().getColumn(5).setCellRenderer(EstrellasFuerza.celda());
+        Estilo.anchoColumnas(tabla, 36, 130, 30, 65, 80, 90);
 
         JPanel bloqueTabla = new JPanel(new BorderLayout());
         bloqueTabla.setBorder(BorderFactory.createLineBorder(Estilo.BORDE));
@@ -164,7 +166,10 @@ public class PanelGrupos extends JPanel {
             boolean ganaA = p.getGanador().equals(p.getJugadorA());
             texto.setText("<html>" + (ganaA ? "<b>" + a + "</b>" : a)
                 + " &nbsp;<b>" + p.getSetsA() + " - " + p.getSetsB() + "</b>&nbsp; "
-                + (ganaA ? b : "<b>" + b + "</b>") + "</html>");
+                + (ganaA ? b : "<b>" + b + "</b>")
+                + (p.tieneDetallePuntos() ? "<br><span style='color:#6B7785;font-size:10px'>"
+                    + p.detalleSets() + "</span>" : "") + "</html>");
+            if (p.tieneDetallePuntos()) texto.setToolTipText("Sets: " + p.detalleSets());
             boton = Estilo.botonCompacto("Jugado", Estilo.VERDE);
             boton.setEnabled(false);
         } else {
@@ -175,24 +180,5 @@ public class PanelGrupos extends JPanel {
         fila.add(texto, BorderLayout.CENTER);
         fila.add(boton, BorderLayout.EAST);
         return fila;
-    }
-
-    // ------------------------------------------------------------------ estadísticas del grupo
-    private int victorias(TorneoTenisDeMesa t, JugadorTT j) {
-        int v = 0;
-        for (PartidoTT p : t.getPartidosGrupo()) {
-            if (p.estaJugado() && p.getGanador().equals(j)) v++;
-        }
-        return v;
-    }
-
-    private int difSets(TorneoTenisDeMesa t, JugadorTT j) {
-        int d = 0;
-        for (PartidoTT p : t.getPartidosGrupo()) {
-            if (!p.estaJugado()) continue;
-            if (p.getJugadorA().equals(j)) d += p.getSetsA() - p.getSetsB();
-            else if (p.getJugadorB().equals(j)) d += p.getSetsB() - p.getSetsA();
-        }
-        return d;
     }
 }

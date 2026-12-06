@@ -148,9 +148,11 @@ public class LlavesDibujo extends JPanel {
     public String getToolTipText(MouseEvent e) {
         for (Caja c : cajas) {
             if (c.partido != null && c.r.contains(e.getPoint())) {
-                return pendientes.contains(c.partido)
-                    ? "Partido #" + c.partido.getIdPartido() + ": clic para registrar el resultado"
-                    : "Partido #" + c.partido.getIdPartido();
+                if (pendientes.contains(c.partido)) {
+                    return "Partido #" + c.partido.getIdPartido() + ": clic para registrar el resultado";
+                }
+                return "Partido #" + c.partido.getIdPartido()
+                    + (c.partido.tieneDetallePuntos() ? "  ·  Sets: " + c.partido.detalleSets() : "");
             }
         }
         return null;

@@ -8,12 +8,12 @@ import java.awt.*;
 import java.awt.event.ActionListener;
 import java.util.function.Supplier;
 
-/** Campos de un jugador: nombre, ID y nivel de fuerza. Se usa en el alta y en la edición. */
+/** Campos de un jugador: nombre, ID y nivel de fuerza (5 estrellas, con medias). Se usa en el alta y en la edición. */
 public class FormularioJugador extends JPanel {
     private final Supplier<TorneoTenisDeMesa> torneo;
     private final JTextField txtNombre = new JTextField(16);
     private final JTextField txtId = new JTextField(16);
-    private final JSlider slFuerza = new JSlider(1, 10, 5);
+    private final EstrellasFuerza estrellas = new EstrellasFuerza(5);
     private final JLabel lblFuerza = new JLabel();
     private final JLabel lblError = new JLabel(" ");
 
@@ -22,12 +22,7 @@ public class FormularioJugador extends JPanel {
         setOpaque(false);
         setLayout(new GridBagLayout());
 
-        slFuerza.setMajorTickSpacing(1);
-        slFuerza.setPaintTicks(true);
-        slFuerza.setPaintLabels(true);
-        slFuerza.setSnapToTicks(true);
-        slFuerza.setOpaque(false);
-        slFuerza.addChangeListener(e -> actualizarEtiquetaFuerza());
+        estrellas.addChangeListener(e -> actualizarEtiquetaFuerza());
         lblError.setForeground(Estilo.ROJO);
         lblError.setFont(Estilo.NORMAL);
 
@@ -47,7 +42,9 @@ public class FormularioJugador extends JPanel {
         c.gridy = y++; add(txtId, c);
         c.insets = new Insets(0, 0, 4, 0);
         c.gridy = y++; add(lblFuerza, c);
-        c.gridy = y++; add(slFuerza, c);
+        c.fill = GridBagConstraints.NONE;
+        c.gridy = y++; add(estrellas, c);
+        c.fill = GridBagConstraints.HORIZONTAL;
         c.insets = new Insets(6, 0, 0, 0);
         c.gridy = y++; add(lblError, c);
         c.gridy = y; c.weighty = 1; c.fill = GridBagConstraints.VERTICAL;
@@ -64,14 +61,15 @@ public class FormularioJugador extends JPanel {
 
     private void actualizarEtiquetaFuerza() {
         lblFuerza.setFont(Estilo.NEGRITA);
-        lblFuerza.setText("Nivel de fuerza: " + slFuerza.getValue() + "  (1 = bajo, 10 = alto)");
+        lblFuerza.setText("<html>Nivel de fuerza: " + EstrellasFuerza.texto(estrellas.getValor())
+            + "<br><span style='font-weight:normal;color:#6B7785'>Media estrella = 1 punto de fuerza</span></html>");
     }
 
     /** Deja el formulario listo para un jugador nuevo, con un ID sugerido. */
     public void limpiar() {
         txtNombre.setText("");
         txtId.setText(sugerirId());
-        slFuerza.setValue(5);
+        estrellas.setValor(5);
         actualizarEtiquetaFuerza();
         setError(null);
         txtNombre.requestFocusInWindow();
@@ -81,9 +79,9 @@ public class FormularioJugador extends JPanel {
     public void cargar(JugadorTT j, boolean soloNombre) {
         txtNombre.setText(j.getNombre());
         txtId.setText(j.getId());
-        slFuerza.setValue(j.getNivelFuerza());
+        estrellas.setValor(j.getNivelFuerza());
         txtId.setEnabled(!soloNombre);
-        slFuerza.setEnabled(!soloNombre);
+        estrellas.setEnabled(!soloNombre);
         actualizarEtiquetaFuerza();
         setError(null);
     }
@@ -91,7 +89,7 @@ public class FormularioJugador extends JPanel {
     public void activar(boolean activo) {
         txtNombre.setEnabled(activo);
         txtId.setEnabled(activo);
-        slFuerza.setEnabled(activo);
+        estrellas.setEnabled(activo);
     }
 
     public void alPresionarEnter(ActionListener l) {
@@ -141,5 +139,5 @@ public class FormularioJugador extends JPanel {
 
     public String getNombre() { return txtNombre.getText().trim(); }
     public String getId() { return txtId.getText().trim(); }
-    public int getFuerza() { return slFuerza.getValue(); }
+    public int getFuerza() { return estrellas.getValor(); }
 }
