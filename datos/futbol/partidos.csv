@@ -1,1 +1,7 @@
 indice,equipoA,equipoB,jugado,golesA,golesB,huboPenales,penalesA,penalesB
+0,Ing. Sistemas,Ing. Mecánica,true,2,2,true,6,7
+1,Ing. Sistemas,Derecho,false,0,0,false,0,0
+2,Ing. Sistemas,Medicina,false,0,0,false,0,0
+3,Ing. Mecánica,Derecho,false,0,0,false,0,0
+4,Ing. Mecánica,Medicina,false,0,0,false,0,0
+5,Derecho,Medicina,false,0,0,false,0,0
