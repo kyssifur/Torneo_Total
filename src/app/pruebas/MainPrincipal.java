@@ -47,7 +47,7 @@ public class MainPrincipal extends JFrame {
                 Interfaz ventanaBasquet = new Interfaz();
                 ventanaBasquet.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
                 ventanaBasquet.addWindowListener(new WindowAdapter() {
-                     public void windowClosed(WindowEvent windowEvent) {
+                    public void windowClosed(WindowEvent windowEvent) {
                         new MainPrincipal().setVisible(true);
                     }
                 });
@@ -60,11 +60,11 @@ public class MainPrincipal extends JFrame {
                 dispose();
                 JFrame ventanaFutbol = new JFrame("Torneo - Fútbol");
                 ventanaFutbol.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-                ventanaFutbol.setSize(800, 600);
-                ventanaFutbol.setLocationRelativeTo(null);
                 ventanaFutbol.add(new PanelFutbol());
+                ventanaFutbol.pack();
+                ventanaFutbol.setLocationRelativeTo(null);
                 ventanaFutbol.addWindowListener(new WindowAdapter() {
-                     public void windowClosed(WindowEvent windowEvent) {
+                    public void windowClosed(WindowEvent windowEvent) {
                         new MainPrincipal().setVisible(true);
                     }
                 });
