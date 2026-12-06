@@ -48,7 +48,8 @@ public class PanelJugadores extends JPanel {
         JPanel der = Estilo.tarjeta(new BorderLayout(0, 10));
         der.add(lblContador, BorderLayout.NORTH);
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        Estilo.anchoColumnas(tabla, 40, 260, 80, 70);
+        tabla.getColumnModel().getColumn(3).setCellRenderer(EstrellasFuerza.celda());
+        Estilo.anchoColumnas(tabla, 40, 240, 80, 100);
         der.add(new JScrollPane(tabla), BorderLayout.CENTER);
 
         JPanel sur = new JPanel(new BorderLayout(0, 10));

@@ -3,9 +3,11 @@ package controller;
 import model.tenisdemesa.CuadroEliminatorio;
 import model.tenisdemesa.FaseTorneo;
 import model.tenisdemesa.PartidoTT;
+import model.tenisdemesa.SetTT;
 import model.tenisdemesa.TorneoTenisDeMesa;
 import model.tenisdemesa.TorneosIndividual;
 
+import java.util.List;
 import java.util.Random;
 
 public class TenisDeMesaController {
@@ -38,10 +40,14 @@ public class TenisDeMesaController {
         return torneo.getCuadro();
     }
 
-    /** @return true si este resultado definió al campeón del torneo. */
-    public boolean registrarResultado(PartidoTT partido, int setsA, int setsB) {
+    /**
+     * Registra el resultado con los puntos de cada set; los sets y el ganador se calculan solos.
+     * @return true si este resultado definió al campeón del torneo.
+     * @throws IllegalArgumentException si algún set o el partido no cumplen las reglas
+     */
+    public boolean registrarResultado(PartidoTT partido, List<SetTT> sets) {
         boolean habiaCampeon = torneo.getCampeon() != null;
-        torneo.registrarResultado(partido, setsA, setsB);
+        torneo.registrarResultado(partido, sets);
         boolean campeonNuevo = !habiaCampeon && torneo.getCampeon() != null;
         if (campeonNuevo) contenedor.finalizarTorneo();
         return campeonNuevo;

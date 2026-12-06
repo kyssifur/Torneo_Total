@@ -1,23 +1,10 @@
 package app.pruebas;
 
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
+import view.tenisdemesa.PantallaInicio;
 
-import view.tenisdemesa.VentanaPrincipal;
-
+/** Punto de entrada del módulo de Tenis de Mesa: abre la pantalla de inicio (Crear, Abrir, Salir). */
 public class MainTenisDeMesa {
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            try {
-                for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-                    if ("Nimbus".equals(info.getName())) {
-                        UIManager.setLookAndFeel(info.getClassName());
-                        break;
-                    }
-                }
-            } catch (Exception ignorada) {
-            }
-            new VentanaPrincipal().setVisible(true);
-        });
+        PantallaInicio.iniciar();
     }
 }

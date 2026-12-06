@@ -3,9 +3,9 @@ package view.tenisdemesa;
 import controller.ArchivoTorneoController;
 import controller.TenisDeMesaController;
 import model.tenisdemesa.PartidoTT;
+import model.tenisdemesa.SetTT;
 import model.tenisdemesa.TorneoTenisDeMesa;
 import persistencia.PersistenciaException;
-import persistencia.tenisdemesa.RepositorioTorneoTTCsv;
 
 import javax.swing.*;
 import java.awt.*;
@@ -13,6 +13,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.List;
 
 /** Ventana principal del organizador de torneos de tenis de mesa. Ejecuta esta clase para iniciar el programa. */
 public class VentanaPrincipal extends JFrame {
@@ -23,9 +24,9 @@ public class VentanaPrincipal extends JFrame {
 
     private static final String NOMBRE_POR_DEFECTO = "Torneo de Tenis de Mesa";
 
-    private final TenisDeMesaController controlador = new TenisDeMesaController();
-    private final ArchivoTorneoController archivo =
-        new ArchivoTorneoController(controlador, new RepositorioTorneoTTCsv());
+    private final TenisDeMesaController controlador;
+    private final ArchivoTorneoController archivo;
+    private final Runnable alVolverAlInicio;
 
     private final JTabbedPane pestanas = new JTabbedPane();
     private final JLabel lblTorneo = new JLabel(" ");
@@ -34,14 +35,20 @@ public class VentanaPrincipal extends JFrame {
     private final PanelLlaves panelLlaves;
     private final PanelRanking panelRanking;
 
-    public VentanaPrincipal() {
+    /**
+     * @param controlador      ya debe tener un torneo (nuevo o abierto desde la pantalla de inicio)
+     * @param alVolverAlInicio se ejecuta al pulsar «Inicio», una vez resuelto el torneo actual
+     */
+    public VentanaPrincipal(TenisDeMesaController controlador, ArchivoTorneoController archivo,
+                            Runnable alVolverAlInicio) {
         super("Organizador de Torneos de Tenis de Mesa");
+        this.controlador = controlador;
+        this.archivo = archivo;
+        this.alVolverAlInicio = alVolverAlInicio;
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) { salir(); }
         });
-
-        archivo.nuevo(pedirNombre());
 
         panelJugadores = new PanelJugadores(this);
         panelGrupos = new PanelGrupos(this);
@@ -84,6 +91,8 @@ public class VentanaPrincipal extends JFrame {
         textos.add(lblTorneo);
         cab.add(textos, BorderLayout.CENTER);
 
+        JButton btnInicio = Estilo.boton("Inicio", Estilo.GRIS);
+        btnInicio.addActionListener(e -> volverAlInicio());
         JButton btnNuevo = Estilo.boton("Nuevo torneo", Estilo.NARANJA);
         btnNuevo.addActionListener(e -> nuevoTorneo());
         JButton btnAbrir = Estilo.boton("Abrir / Buscar", Estilo.AZUL_CLARO);
@@ -96,6 +105,7 @@ public class VentanaPrincipal extends JFrame {
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         botones.setOpaque(false);
+        botones.add(btnInicio);
         botones.add(btnGuardar);
         botones.add(btnAbrir);
         botones.add(btnNuevo);
@@ -106,9 +116,11 @@ public class VentanaPrincipal extends JFrame {
         return cab;
     }
 
+    /** @return el nombre elegido, el nombre por defecto si lo deja vacío, o null si cancela. */
     private String pedirNombre() {
         String s = JOptionPane.showInputDialog(this, "Nombre del torneo:", NOMBRE_POR_DEFECTO);
-        return (s == null || s.trim().isEmpty()) ? NOMBRE_POR_DEFECTO : s.trim();
+        if (s == null) return null;
+        return s.trim().isEmpty() ? NOMBRE_POR_DEFECTO : s.trim();
     }
 
     // ------------------------------------------------------------------ acciones compartidas
@@ -120,11 +132,11 @@ public class VentanaPrincipal extends JFrame {
 
     /** Abre el diálogo de marcador y registra el resultado en el torneo. */
     public void registrarResultado(PartidoTT partido) {
-        int[] r = DialogoResultado.pedir(this, partido);
-        if (r == null) return;
+        List<SetTT> sets = DialogoResultado.pedir(this, partido);
+        if (sets == null) return;
         boolean hayCampeonNuevo = false;
         try {
-            hayCampeonNuevo = controlador.registrarResultado(partido, r[0], r[1]);
+            hayCampeonNuevo = controlador.registrarResultado(partido, sets);
         } catch (IllegalArgumentException | IllegalStateException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "No se pudo registrar el resultado",
                 JOptionPane.ERROR_MESSAGE);
@@ -170,9 +182,21 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void nuevoTorneo() {
-        if (!confirmarDescarte()) return;
-        archivo.nuevo(pedirNombre());
+        String nombre = pedirNombre();
+        if (nombre == null || !confirmarDescarte()) return;
+        archivo.nuevo(nombre);
         mostrarTorneoNuevo();
+    }
+
+    /** Muestra el torneo que tenga el controlador (recién creado o abierto) desde la primera pestaña. */
+    public void mostrarTorneoActual() {
+        mostrarTorneoNuevo();
+    }
+
+    private void volverAlInicio() {
+        if (!confirmarDescarte()) return;
+        setVisible(false);
+        alVolverAlInicio.run();
     }
 
     private void mostrarTorneoNuevo() {
@@ -219,18 +243,6 @@ public class VentanaPrincipal extends JFrame {
 
     // ------------------------------------------------------------------ main
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            try {
-                for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-                    if ("Nimbus".equals(info.getName())) {
-                        UIManager.setLookAndFeel(info.getClassName());
-                        break;
-                    }
-                }
-            } catch (Exception ignorada) {
-                // si Nimbus no está disponible se usa el aspecto por defecto
-            }
-            new VentanaPrincipal().setVisible(true);
-        });
+        PantallaInicio.iniciar();
     }
 }

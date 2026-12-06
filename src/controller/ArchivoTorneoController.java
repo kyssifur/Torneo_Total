@@ -46,8 +46,9 @@ public class ArchivoTorneoController {
     /** Si es el torneo en pantalla, se conserva en memoria como torneo sin guardar. */
     public void eliminar(int id) {
         repositorio.eliminar(id);
-        if (torneos.getContenedor().getIdTorneo() == id) {
-            torneos.getContenedor().setIdTorneo(TorneosIndividual.SIN_GUARDAR);
+        TorneosIndividual actual = torneos.getContenedor();   // null si aún no hay torneo en pantalla
+        if (actual != null && actual.getIdTorneo() == id) {
+            actual.setIdTorneo(TorneosIndividual.SIN_GUARDAR);
             huellaGuardada = null;
         }
     }
@@ -62,11 +63,13 @@ public class ArchivoTorneoController {
 
     /** Un torneo nuevo y todavía sin jugadores no tiene nada que perder. */
     public boolean hayCambiosSinGuardar() {
+        if (torneos.getContenedor() == null) return false;
         if (!estaEnDisco() && torneos.getTorneo().getJugadores().isEmpty()) return false;
         return !MapeadorTorneoTT.huella(torneos.getContenedor()).equals(huellaGuardada);
     }
 
     private boolean estaEnDisco() {
-        return torneos.getContenedor().getIdTorneo() != TorneosIndividual.SIN_GUARDAR;
+        return torneos.getContenedor() != null
+            && torneos.getContenedor().getIdTorneo() != TorneosIndividual.SIN_GUARDAR;
     }
 }
