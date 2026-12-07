@@ -1,6 +1,7 @@
 package view.futbol;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -15,6 +16,7 @@ import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 
 import controller.FutbolController;
+import view.comun.Estilo;
 
 /**
  * Panel principal del modulo de futbol.
@@ -25,10 +27,10 @@ public class PanelFutbol extends JPanel {
 
     private final FutbolController controller;
     private final JLabel lblTorneo = new JLabel();
-    private final JButton btnGuardarComo = new JButton("Guardar como…");
-    private final JButton btnAbrir = new JButton("Abrir…");
-    private final JButton btnNuevo = new JButton("Nuevo torneo");
-    private final JButton btnEjemplo = new JButton("Cargar datos de ejemplo");
+    private final JButton btnGuardarComo = Estilo.botonCompacto("Guardar como…", Estilo.VERDE);
+    private final JButton btnAbrir = Estilo.botonCompacto("Abrir…", Estilo.AZUL_UNSA);
+    private final JButton btnNuevo = Estilo.botonCompacto("Nuevo torneo", Estilo.GRANATE);
+    private final JButton btnEjemplo = Estilo.botonCompacto("Cargar datos de ejemplo", Estilo.GRIS);
     private final PanelEquipos panelEquipos;
     private final PanelPartidos panelPartidos;
     private final PanelTabla panelTabla;
@@ -47,9 +49,11 @@ public class PanelFutbol extends JPanel {
         this.panelGoleadores = new PanelGoleadores(controller);
 
         setLayout(new BorderLayout());
+        setBackground(Estilo.FONDO);
         setPreferredSize(new Dimension(1000, 640));
         add(crearBarraSuperior(), BorderLayout.NORTH);
 
+        pestanas.setFont(new Font("SansSerif", Font.BOLD, 14));
         pestanas.addTab("Equipos y jugadores", panelEquipos);
         pestanas.addTab("Partidos y resultados", panelPartidos);
         pestanas.addTab("Tabla de posiciones", panelTabla);
@@ -64,7 +68,8 @@ public class PanelFutbol extends JPanel {
     }
 
     private JPanel crearBarraSuperior() {
-        lblTorneo.setFont(lblTorneo.getFont().deriveFont(Font.BOLD, 18f));
+        lblTorneo.setFont(Estilo.TITULO);
+        lblTorneo.setForeground(Color.WHITE);
 
         btnGuardarComo.addActionListener(e -> guardarComo());
         btnAbrir.addActionListener(e -> abrirGuardado());
@@ -72,16 +77,26 @@ public class PanelFutbol extends JPanel {
         btnEjemplo.addActionListener(e -> cargarEjemplo());
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        botones.setOpaque(false);
         botones.add(btnGuardarComo);
         botones.add(btnAbrir);
         botones.add(btnEjemplo);
         botones.add(btnNuevo);
 
         JPanel barra = new JPanel(new BorderLayout());
-        barra.setBorder(BorderFactory.createEmptyBorder(10, 14, 0, 14));
+        barra.setBackground(Estilo.GRANATE);
+        barra.setBorder(BorderFactory.createEmptyBorder(12, 20, 12, 20));
         barra.add(lblTorneo, BorderLayout.WEST);
         barra.add(botones, BorderLayout.EAST);
-        return barra;
+
+        JPanel franja = new JPanel();
+        franja.setBackground(Estilo.AZUL_UNSA);
+        franja.setPreferredSize(new Dimension(1, 4));
+
+        JPanel conFranja = new JPanel(new BorderLayout());
+        conFranja.add(barra, BorderLayout.CENTER);
+        conFranja.add(franja, BorderLayout.SOUTH);
+        return conFranja;
     }
 
     private void nuevoTorneo() {

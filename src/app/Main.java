@@ -344,7 +344,7 @@ public class Main extends JFrame {
 
             boolean usaEmoji = FUENTE_EMOJI != null;
             g.setFont(usaEmoji ? new Font(FUENTE_EMOJI, Font.PLAIN, 34)
-                               : new Font("SansSerif", Font.BOLD, 32));
+                            : new Font("SansSerif", Font.BOLD, 32));
             String texto = usaEmoji ? emoji : inicial;
             FontMetrics fm = g.getFontMetrics();
             g.setColor(usaEmoji ? Color.BLACK : color);

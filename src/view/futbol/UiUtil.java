@@ -29,7 +29,9 @@ final class UiUtil {
     }
 
     static JPanel formulario() {
-        return new JPanel(new GridBagLayout());
+        JPanel p = new JPanel(new GridBagLayout());
+        p.setOpaque(false);
+        return p;
     }
 
     static void fila(JPanel form, int y, String etiqueta, JComponent campo) {

@@ -20,6 +20,7 @@ import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
+import view.comun.Estilo;
 import controller.FutbolController;
 import model.Equipo;
 import model.futbol.EquipoFutbol;
@@ -48,17 +49,17 @@ class PanelPartidos extends JPanel {
 
     private final FutbolController controller;
 
-    private final JButton btnFixture = new JButton("Generar fixture");
-    private final DefaultTableModel modeloPartidos = UiUtil.modeloTabla(
+    private final JButton btnFixture = Estilo.boton("Generar fixture", Estilo.GRANATE);
+    private final DefaultTableModel modeloPartidos = Estilo.modelo(
             "#", "Equipo A", "Goles A", "Goles B", "Equipo B", "Estado");
-    private final JTable tabla = new JTable(modeloPartidos);
+    private final JTable tabla = Estilo.tabla(modeloPartidos, null, 1, 4);
 
     // Resultado
     private final JLabel lblEquipoA = new JLabel("Equipo A");
     private final JLabel lblEquipoB = new JLabel("Equipo B");
     private final JSpinner spGolesA = UiUtil.spinner(0, 0, 99);
     private final JSpinner spGolesB = UiUtil.spinner(0, 0, 99);
-    private final JButton btnResultado = new JButton("Guardar resultado");
+    private final JButton btnResultado = Estilo.boton("Guardar resultado", Estilo.GRANATE);
 
     // Penales: los componentes existen pero NO se muestran (formato liga: el empate vale 1 punto).
     // Si se agregan eliminatorias, basta con volver a ponerlos en crearPanelResultado().
@@ -66,42 +67,53 @@ class PanelPartidos extends JPanel {
     private final JLabel lblPenalesB = new JLabel("Penales equipo B");
     private final JSpinner spPenalesA = UiUtil.spinner(0, 0, 30);
     private final JSpinner spPenalesB = UiUtil.spinner(0, 0, 30);
-    private final JButton btnPenales = new JButton("Guardar penales");
+    private final JButton btnPenales = Estilo.boton("Guardar penales", Estilo.GRANATE);
 
     // Eventos
     private final JComboBox<EventoPartido.Tipo> cboTipo = new JComboBox<>(EventoPartido.Tipo.values());
     private final DefaultComboBoxModel<ItemJugador> modeloJugadores = new DefaultComboBoxModel<>();
     private final JComboBox<ItemJugador> cboJugador = new JComboBox<>(modeloJugadores);
     private final JSpinner spMinuto = UiUtil.spinner(1, 0, 130);
-    private final JButton btnEvento = new JButton("Agregar evento");
-    private final JButton btnQuitarEvento = new JButton("Quitar evento seleccionado");
+    private final JButton btnEvento = Estilo.boton("Agregar evento", Estilo.GRANATE);
+    private final JButton btnQuitarEvento = Estilo.boton("Quitar evento seleccionado", Estilo.ROJO);    
     private final DefaultListModel<EventoPartido> modeloEventos = new DefaultListModel<>();
     private final JList<EventoPartido> listaEventos = new JList<>(modeloEventos);
 
     PanelPartidos(FutbolController controller) {
         this.controller = controller;
         setLayout(new BorderLayout(8, 8));
+        setBackground(Estilo.FONDO);
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JLabel lblFormato = new JLabel("Formato liga: todos contra todos, una sola vuelta. "
+                + "Cada equipo necesita " + model.futbol.TorneoFutbol.MIN_TITULARES + " titulares.");
+        lblFormato.setFont(Estilo.NORMAL);
+        lblFormato.setForeground(Estilo.GRIS);
+        JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        barra.setOpaque(false);
         barra.add(btnFixture);
-        barra.add(new JLabel("Formato liga: todos contra todos, una sola vuelta. "
-                + "Cada equipo necesita " + model.futbol.TorneoFutbol.MIN_TITULARES + " titulares."));
+        barra.add(lblFormato);
         add(barra, BorderLayout.NORTH);
 
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tabla.setRowHeight(24);
         tabla.getColumnModel().getColumn(0).setMaxWidth(50);
-        UiUtil.centrar(tabla, 0, 2, 3, 5);
+        JScrollPane scrollTabla = new JScrollPane(tabla);
+        scrollTabla.setBorder(BorderFactory.createLineBorder(Estilo.BORDE));
+        JPanel tarjetaTabla = Estilo.tarjeta(new BorderLayout(0, 8));
+        tarjetaTabla.add(Estilo.subtitulo("Fixture"), BorderLayout.NORTH);
+        tarjetaTabla.add(scrollTabla, BorderLayout.CENTER);
 
         listaEventos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         JPanel inferior = new JPanel(new GridLayout(1, 2, 10, 0));
+        inferior.setOpaque(false);
         inferior.add(crearPanelResultado());
         inferior.add(crearPanelEventos());
 
-        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(tabla), inferior);
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tarjetaTabla, inferior);
         split.setResizeWeight(0.5);
+        split.setBorder(null);
+        split.setOpaque(false);
         add(split, BorderLayout.CENTER);
 
         tabla.getSelectionModel().addListSelectionListener(e -> {
@@ -124,15 +136,19 @@ class PanelPartidos extends JPanel {
 
     private JPanel crearPanelResultado() {
         JPanel form = UiUtil.formulario();
-        form.setBorder(BorderFactory.createTitledBorder("Resultado del partido seleccionado"));
         UiUtil.fila(form, 0, lblEquipoA, spGolesA);
         UiUtil.fila(form, 1, lblEquipoB, spGolesB);
         UiUtil.filaBoton(form, 2, btnResultado);
         // Penales ocultos: en liga un empate vale 1 punto y los penales no cuentan.
 
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.add(form, BorderLayout.NORTH);
-        return panel;
+        JPanel centro = new JPanel(new BorderLayout());
+        centro.setOpaque(false);
+        centro.add(form, BorderLayout.NORTH);
+
+        JPanel tarjeta = Estilo.tarjeta(new BorderLayout(0, 8));
+        tarjeta.add(Estilo.subtitulo("Resultado del partido seleccionado"), BorderLayout.NORTH);
+        tarjeta.add(centro, BorderLayout.CENTER);
+        return tarjeta;
     }
 
     private JPanel crearPanelEventos() {
@@ -143,14 +159,22 @@ class PanelPartidos extends JPanel {
         UiUtil.filaBoton(form, 3, btnEvento);
 
         JPanel pie = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        pie.setOpaque(false);
         pie.add(btnQuitarEvento);
 
-        JPanel panel = new JPanel(new BorderLayout(0, 6));
-        panel.setBorder(BorderFactory.createTitledBorder("Eventos del partido (goles y tarjetas)"));
-        panel.add(form, BorderLayout.NORTH);
-        panel.add(new JScrollPane(listaEventos), BorderLayout.CENTER);
-        panel.add(pie, BorderLayout.SOUTH);
-        return panel;
+        JScrollPane scroll = new JScrollPane(listaEventos);
+        scroll.setBorder(BorderFactory.createLineBorder(Estilo.BORDE));
+
+        JPanel centro = new JPanel(new BorderLayout(0, 6));
+        centro.setOpaque(false);
+        centro.add(form, BorderLayout.NORTH);
+        centro.add(scroll, BorderLayout.CENTER);
+        centro.add(pie, BorderLayout.SOUTH);
+
+        JPanel tarjeta = Estilo.tarjeta(new BorderLayout(0, 8));
+        tarjeta.add(Estilo.subtitulo("Eventos del partido (goles y tarjetas)"), BorderLayout.NORTH);
+        tarjeta.add(centro, BorderLayout.CENTER);
+        return tarjeta;
     }
 
     // ---------- Acciones ----------
