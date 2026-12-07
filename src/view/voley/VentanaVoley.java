@@ -62,7 +62,7 @@ public class VentanaVoley extends JFrame {
         add(crearBarraEstado(), BorderLayout.SOUTH);
 
         refrescarTodo();
-        setSize(1000, 650);
+        Estilo.ajustarTamano(this, 1000, 650);
         setMinimumSize(new Dimension(860, 560));
         setLocationRelativeTo(null);
     }
@@ -282,9 +282,11 @@ public class VentanaVoley extends JFrame {
         llenarTabla(modeloLlaves, partidos);
         int jugados = 0;
         for (PartidoVoley p : partidos) if (p.getGanador() != null) jugados++;
+        String libre = controller.getNombreEquipoLibre();
         lblInfoLlaves.setText(partidos.isEmpty()
             ? "No hay llaves generadas (se necesitan al menos 2 equipos)."
-            : "Partidos: " + partidos.size() + "   |   Jugados: " + jugados);
+            : "Partidos: " + partidos.size() + "   |   Jugados: " + jugados
+                + (libre != null ? "   |   BYE: " + libre + " pasa directo" : ""));
     }
 
     // ------------------------------------------------------------------ pestaña 3: partidos
