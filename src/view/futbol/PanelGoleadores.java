@@ -11,26 +11,34 @@ import javax.swing.table.DefaultTableModel;
 
 import controller.FutbolController;
 import model.futbol.FilaGoleadorFutbol;
+import view.comun.Estilo;
 
 /** Pestaña 4: tabla de goleadores (solo lectura). */
 class PanelGoleadores extends JPanel {
 
     private final FutbolController controller;
-    private final DefaultTableModel modelo = UiUtil.modeloTabla(
+    private final DefaultTableModel modelo = Estilo.modelo(
             "Pos", "Jugador", "Equipo", "Goles", "Amarillas", "Rojas");
-    private final JTable tabla = new JTable(modelo);
+    private final JTable tabla = Estilo.tabla(modelo, null, 1, 2);
     private final JLabel lblNota = new JLabel();
 
     PanelGoleadores(FutbolController controller) {
         this.controller = controller;
-        setLayout(new BorderLayout(8, 8));
+        setLayout(new BorderLayout());
+        setBackground(Estilo.FONDO);
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        tabla.setRowHeight(26);
         tabla.getColumnModel().getColumn(0).setMaxWidth(50);
-        UiUtil.centrar(tabla, 0, 3, 4, 5);
-        add(new JScrollPane(tabla), BorderLayout.CENTER);
-        add(lblNota, BorderLayout.SOUTH);
+        JScrollPane scroll = new JScrollPane(tabla);
+        scroll.setBorder(BorderFactory.createLineBorder(Estilo.BORDE));
+        lblNota.setFont(Estilo.NORMAL);
+        lblNota.setForeground(Estilo.GRIS);
+
+        JPanel tarjeta = Estilo.tarjeta(new BorderLayout(0, 8));
+        tarjeta.add(Estilo.subtitulo("Goleadores"), BorderLayout.NORTH);
+        tarjeta.add(scroll, BorderLayout.CENTER);
+        tarjeta.add(lblNota, BorderLayout.SOUTH);
+        add(tarjeta, BorderLayout.CENTER);
     }
 
     void refrescar() {
