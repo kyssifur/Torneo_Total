@@ -41,7 +41,15 @@ public class FutbolController {
         try {
             repositorio.cargar();
         } catch (PersistenciaException ex) {
-            errorCarga = ex.getMessage();
+            // Antes de que el primer cambio sobrescriba los archivos danados, se guarda una copia.
+            String msg = ex.getMessage();
+            try {
+                Path respaldo = repositorio.respaldarArchivos();
+                msg += "\nSe guardó una copia de los archivos originales en:\n" + respaldo;
+            } catch (PersistenciaException ex2) {
+                msg += "\n(No se pudo respaldar los archivos originales: " + ex2.getMessage() + ")";
+            }
+            errorCarga = msg;
         }
         this.torneo = repositorio.getTorneo();
     }

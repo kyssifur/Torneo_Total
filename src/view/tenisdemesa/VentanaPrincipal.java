@@ -28,6 +28,7 @@ public class VentanaPrincipal extends JFrame {
     private final TenisDeMesaController controlador;
     private final ArchivoTorneoController archivo;
     private final Runnable alVolverAlInicio;
+    private final Runnable alCerrar;   // null = programa independiente (cierra todo con System.exit)
 
     private final JTabbedPane pestanas = new JTabbedPane();
     private final JLabel lblTorneo = new JLabel(" ");
@@ -42,10 +43,20 @@ public class VentanaPrincipal extends JFrame {
      */
     public VentanaPrincipal(TenisDeMesaController controlador, ArchivoTorneoController archivo,
                             Runnable alVolverAlInicio) {
+        this(controlador, archivo, alVolverAlInicio, null);
+    }
+
+    /**
+     * @param alCerrar se ejecuta al cerrar la ventana cuando el módulo está dentro del menú principal;
+     *                 null si el módulo se ejecuta por separado (entonces se cierra todo el programa)
+     */
+    public VentanaPrincipal(TenisDeMesaController controlador, ArchivoTorneoController archivo,
+                            Runnable alVolverAlInicio, Runnable alCerrar) {
         super("Organizador de Torneos de Tenis de Mesa");
         this.controlador = controlador;
         this.archivo = archivo;
         this.alVolverAlInicio = alVolverAlInicio;
+        this.alCerrar = alCerrar;
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) { salir(); }
@@ -68,8 +79,8 @@ public class VentanaPrincipal extends JFrame {
         add(pestanas, BorderLayout.CENTER);
 
         refrescarTodo();
-        setSize(1180, 780);
-        setMinimumSize(new Dimension(960, 620));
+        Estilo.ajustarTamano(this, 1180, 780);
+        setMinimumSize(new Dimension(960, 600));
         setLocationRelativeTo(null);
     }
 
@@ -216,9 +227,16 @@ public class VentanaPrincipal extends JFrame {
         return op == JOptionPane.NO_OPTION;
     }
 
+    /**
+     * Cierra el módulo. Dentro del menú principal solo cierra las ventanas del módulo y Main vuelve
+     * a mostrar el menú; por separado cierra todo el programa.
+     */
     private void salir() {
-        if (confirmarDescarte()) {
-            dispose();
+        if (!confirmarDescarte()) return;
+        dispose();
+        if (alCerrar != null) {
+            alCerrar.run();
+        } else {
             System.exit(0);
         }
     }

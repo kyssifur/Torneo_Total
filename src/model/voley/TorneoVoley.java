@@ -11,6 +11,7 @@ public class TorneoVoley {
     private ArrayList<Equipo> equipos;
     private ArrayList<Grupo> grupos;
     private ArrayList<PartidoVoley> llaves;
+    private Equipo equipoLibre;   // equipo que pasa directo (BYE) cuando la cantidad es impar
     private String rutaArchivo;
     private String rutaLlaves;
 
@@ -55,6 +56,11 @@ public class TorneoVoley {
         return llaves;
     }
 
+    /** Equipo que pasa directo por cantidad impar, o null si no hay. */
+    public Equipo getEquipoLibre() {
+        return equipoLibre;
+    }
+
     public String getRutaArchivo() {
         return rutaArchivo;
     }
@@ -97,6 +103,7 @@ public class TorneoVoley {
             copia.add(equipos.get(i));
         }
         this.llaves.clear();
+        this.equipoLibre = null;
 
         while (copia.size() >= 2) {
             int idxA = (int) (Math.random() * copia.size());
@@ -105,6 +112,9 @@ public class TorneoVoley {
             Equipo eqB = copia.remove(idxB);
             PartidoVoley partido = new PartidoVoley(eqA, eqB);
             this.llaves.add(partido);
+        }
+        if (!copia.isEmpty()) {
+            this.equipoLibre = copia.get(0);   // cantidad impar: este equipo pasa directo
         }
         guardarLlavesArchivo();
         return true;
@@ -145,6 +155,9 @@ public class TorneoVoley {
             texto += (i + 1) + "\t" + p.getEquipoA().getNombre() + " vs " + p.getEquipoB().getNombre()
                     + "\t" + p.getSetsGanadosA() + " - " + p.getSetsGanadosB()
                     + "\t" + ganador + "\t\t" + p.getDetalleSets() + "\n";
+        }
+        if (equipoLibre != null) {
+            texto += "\nBYE: " + equipoLibre.getNombre() + " pasa directo\n";
         }
         return texto;
     }
@@ -202,6 +215,9 @@ public class TorneoVoley {
                         + "," + p.getSetsGanadosA() + "," + p.getSetsGanadosB()
                         + "," + p.getDetalleSets());
             }
+            if (equipoLibre != null) {
+                fileOut.println("BYE," + equipoLibre.getNombre());
+            }
             fileOut.close();
         } catch (FileNotFoundException e) {
             System.out.println("Error: " + e.getMessage());
@@ -213,6 +229,10 @@ public class TorneoVoley {
             Scanner fileIn = new Scanner(new FileReader(rutaLlaves));
             while (fileIn.hasNextLine()) {
                 String linea = fileIn.nextLine();
+                if (linea.startsWith("BYE,")) {
+                    this.equipoLibre = buscarEquipoPorNombre(linea.substring(4));
+                    continue;
+                }
                 String[] partes = linea.split(",");
                 if (partes.length >= 4) {
                     Equipo eqA = buscarEquipoPorNombre(partes[0]);

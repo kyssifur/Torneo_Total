@@ -123,6 +123,11 @@ public class VoleyController {
         return new ArrayList<PartidoVoley>(torneo.getLlaves());
     }
 
+    /** Nombre del equipo que pasa directo (BYE) por cantidad impar, o null si no hay. */
+    public String getNombreEquipoLibre() {
+        return torneo.getEquipoLibre() == null ? null : torneo.getEquipoLibre().getNombre();
+    }
+
     public String getNombreTorneo() {
         return torneo.getNombre();
     }

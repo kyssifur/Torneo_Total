@@ -32,6 +32,13 @@ public final class Estilo {
     public static final Font NORMAL = new Font("SansSerif", Font.PLAIN, 13);
     public static final Font NEGRITA = new Font("SansSerif", Font.BOLD, 13);
 
+    // ------------------------------------------------------------------ ventanas
+    /** Fija el tamaño deseado sin pasarse del área útil de la pantalla (por ejemplo laptops de 1366x768). */
+    public static void ajustarTamano(Window ventana, int ancho, int alto) {
+        Rectangle area = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        ventana.setSize(Math.min(ancho, area.width), Math.min(alto, area.height));
+    }
+
     // ------------------------------------------------------------------ botones
     public static JButton boton(String texto, Color color) {
         return new BotonColor(texto, color, 9, 18);

@@ -5,7 +5,7 @@ import model.Equipo;
 import model.Jugador;
 
 /**
- * Equipo de futbol: hereda de Equipo y agrega las reglas del deporte
+ * Hereda de Equipo y agrega las reglas del deporte
  * (solo JugadorFutbol, sin ids ni camisetas repetidos, maximo 11 titulares).
  */
 public class EquipoFutbol extends Equipo {
