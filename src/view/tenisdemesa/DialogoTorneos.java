@@ -1,5 +1,6 @@
 package view.tenisdemesa;
 
+import view.comun.Estilo;
 import controller.ArchivoTorneoController;
 import persistencia.PersistenciaException;
 import persistencia.tenisdemesa.CriterioBusqueda;

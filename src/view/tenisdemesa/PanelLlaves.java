@@ -1,5 +1,6 @@
 package view.tenisdemesa;
 
+import view.comun.Estilo;
 import model.tenisdemesa.PartidoTT;
 import model.tenisdemesa.TorneoTenisDeMesa;
 

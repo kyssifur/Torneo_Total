@@ -22,8 +22,8 @@ import persistencia.PersistenciaException;
 import persistencia.futbol.RepositorioFutbolArchivo;
 
 /**
- * Controlador del modulo de futbol (MVC).
- * La vista NUNCA toca el modelo para escribir: todo cambio pasa por aqui.
+ * Controlador del modulo de futbol.
+ * Todo cambio pasa por aqui.
  * Las excepciones del modelo (IllegalArgumentException / IllegalStateException)
  * se dejan subir para que la vista las muestre al usuario.
  * Los datos se guardan en datos/futbol/ (CSV) tras cada cambio y se cargan al crear el controlador.
