@@ -1,4 +1,4 @@
-package view.tenisdemesa;
+package view.comun;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
