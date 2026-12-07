@@ -58,6 +58,13 @@ public class TorneoVoley {
     public String getRutaArchivo() {
         return rutaArchivo;
     }
+    public ArrayList<Equipo> getEquipos() {
+        return new ArrayList<Equipo>(equipos);
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
 
     public Equipo buscarEquipoPorNombre(String nombreBuscado) {
         for (int i = 0; i < equipos.size(); i++) {

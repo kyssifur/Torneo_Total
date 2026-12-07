@@ -70,8 +70,10 @@ public class VoleyController {
             if (num < 0 || num >= llaves.size()) {
                 return "Número de partido inválido.";
             }
-            if (setsA < 0 || setsB < 0 || setsA > 3 || setsB > 3) {
-                return "Los sets deben estar entre 0 y 3.";
+            boolean valido = (setsA == 3 && setsB >= 0 && setsB < 3)
+                        || (setsB == 3 && setsA >= 0 && setsA < 3);
+            if (!valido) {
+                return "El resultado debe ser 3-0, 3-1 o 3-2 (uno llega a 3 sets y el otro menos de 3).";
             }
             llaves.get(num).registrarMarcador(setsA, setsB);
             torneo.guardarLlavesArchivo();
@@ -112,5 +114,16 @@ public class VoleyController {
 
     public String getRutaArchivo() {
         return torneo.getRutaArchivo();
+    }
+    public ArrayList<Equipo> getEquipos() {
+        return torneo.getEquipos();
+    }
+
+    public ArrayList<PartidoVoley> getPartidos() {
+        return new ArrayList<PartidoVoley>(torneo.getLlaves());
+    }
+
+    public String getNombreTorneo() {
+        return torneo.getNombre();
     }
 }
