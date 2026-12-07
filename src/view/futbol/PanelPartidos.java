@@ -27,7 +27,7 @@ import model.futbol.EventoPartido;
 import model.futbol.JugadorFutbol;
 import model.futbol.PartidoFutbol;
 
-/** Pestaña 2: fixture, resultados, penales y eventos (goles y tarjetas) de cada partido. */
+/** Pestaña 2: fixture, resultados y eventos (goles y tarjetas) de cada partido. */
 class PanelPartidos extends JPanel {
 
     /** Elemento del combo de jugadores: muestra equipo + jugador. */
@@ -60,7 +60,8 @@ class PanelPartidos extends JPanel {
     private final JSpinner spGolesB = UiUtil.spinner(0, 0, 99);
     private final JButton btnResultado = new JButton("Guardar resultado");
 
-    // Penales (solo se habilitan si el partido ya se jugo y termino empatado)
+    // Penales: los componentes existen pero NO se muestran (formato liga: el empate vale 1 punto).
+    // Si se agregan eliminatorias, basta con volver a ponerlos en crearPanelResultado().
     private final JLabel lblPenalesA = new JLabel("Penales equipo A");
     private final JLabel lblPenalesB = new JLabel("Penales equipo B");
     private final JSpinner spPenalesA = UiUtil.spinner(0, 0, 30);
@@ -84,7 +85,8 @@ class PanelPartidos extends JPanel {
 
         JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT));
         barra.add(btnFixture);
-        barra.add(new JLabel("Formato liga: todos contra todos, una sola vuelta."));
+        barra.add(new JLabel("Formato liga: todos contra todos, una sola vuelta. "
+                + "Cada equipo necesita " + model.futbol.TorneoFutbol.MIN_TITULARES + " titulares."));
         add(barra, BorderLayout.NORTH);
 
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -126,9 +128,7 @@ class PanelPartidos extends JPanel {
         UiUtil.fila(form, 0, lblEquipoA, spGolesA);
         UiUtil.fila(form, 1, lblEquipoB, spGolesB);
         UiUtil.filaBoton(form, 2, btnResultado);
-        UiUtil.fila(form, 3, lblPenalesA, spPenalesA);
-        UiUtil.fila(form, 4, lblPenalesB, spPenalesB);
-        UiUtil.filaBoton(form, 5, btnPenales);
+        // Penales ocultos: en liga un empate vale 1 punto y los penales no cuentan.
 
         JPanel panel = new JPanel(new BorderLayout());
         panel.add(form, BorderLayout.NORTH);
@@ -240,7 +240,7 @@ class PanelPartidos extends JPanel {
         }
     }
 
-    /** Actualiza los paneles de resultado, penales y eventos segun el partido seleccionado. */
+    /** Actualiza los paneles de resultado y eventos segun el partido seleccionado. */
     private void actualizarDetalle() {
         int fila = tabla.getSelectedRow();
         modeloEventos.clear();
@@ -272,7 +272,7 @@ class PanelPartidos extends JPanel {
         spGolesB.setEnabled(!p.isJugado());
         btnResultado.setEnabled(!p.isJugado());
 
-        // Penales: solo tras un empate y una unica vez
+        // Penales: componentes ocultos, se mantienen coherentes por si se vuelven a mostrar
         boolean puedePenales = p.isJugado() && p.getGolesA() == p.getGolesB() && !p.isHuboPenales();
         lblPenalesA.setText("Penales " + p.getEquipoA().getNombre());
         lblPenalesB.setText("Penales " + p.getEquipoB().getNombre());
@@ -281,8 +281,6 @@ class PanelPartidos extends JPanel {
         spPenalesA.setEnabled(puedePenales);
         spPenalesB.setEnabled(puedePenales);
         btnPenales.setEnabled(puedePenales);
-        btnPenales.setToolTipText(puedePenales ? null
-                : "Los penales solo se registran en un partido jugado que terminó empatado");
 
         for (Equipo equipo : new Equipo[]{p.getEquipoA(), p.getEquipoB()}) {
             if (equipo instanceof EquipoFutbol) {

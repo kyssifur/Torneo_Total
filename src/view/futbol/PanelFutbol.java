@@ -23,6 +23,8 @@ public class PanelFutbol extends JPanel {
 
     private final FutbolController controller;
     private final JLabel lblTorneo = new JLabel();
+    private final JButton btnNuevo = new JButton("Nuevo torneo");
+    private final JButton btnEjemplo = new JButton("Cargar datos de ejemplo");
     private final PanelEquipos panelEquipos;
     private final PanelPartidos panelPartidos;
     private final PanelTabla panelTabla;
@@ -60,8 +62,6 @@ public class PanelFutbol extends JPanel {
     private JPanel crearBarraSuperior() {
         lblTorneo.setFont(lblTorneo.getFont().deriveFont(Font.BOLD, 18f));
 
-        JButton btnNuevo = new JButton("Nuevo torneo");
-        JButton btnEjemplo = new JButton("Cargar datos de ejemplo");
         btnNuevo.addActionListener(e -> nuevoTorneo());
         btnEjemplo.addActionListener(e -> cargarEjemplo());
 
@@ -103,6 +103,10 @@ public class PanelFutbol extends JPanel {
     /** Recarga todas las pestañas desde el controlador. */
     public void refrescarTodo() {
         lblTorneo.setText(controller.getNombreTorneo());
+        // El ejemplo solo tiene sentido en un torneo vacio (evita el error de nombres repetidos).
+        boolean vacio = controller.getEquipos().isEmpty();
+        btnEjemplo.setEnabled(vacio);
+        btnEjemplo.setToolTipText(vacio ? null : "Solo se puede cargar en un torneo sin equipos");
         panelEquipos.refrescar();
         panelPartidos.refrescar();
         panelTabla.refrescar();
