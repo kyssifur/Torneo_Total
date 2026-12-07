@@ -1,5 +1,6 @@
 package view.tenisdemesa;
 
+import view.comun.Estilo;
 import controller.ArchivoTorneoController;
 import controller.TenisDeMesaController;
 import persistencia.PersistenciaException;

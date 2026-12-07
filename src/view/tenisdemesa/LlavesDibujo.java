@@ -1,5 +1,6 @@
 package view.tenisdemesa;
 
+import view.comun.Estilo;
 import model.tenisdemesa.Cruce;
 import model.tenisdemesa.CuadroEliminatorio;
 import model.tenisdemesa.JugadorTT;
