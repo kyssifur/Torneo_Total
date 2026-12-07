@@ -3,6 +3,7 @@ package view.basquet;
 import controller.BasquetController;
 import model.Equipo;
 import model.basquet.PartidoBasquet;
+import view.comun.Estilo;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -28,15 +29,19 @@ public class Interfaz extends JFrame {
         controller = new BasquetController("Torneo de Básquet Interfacultades");
 
         setTitle("Gestión de Torneo de Básquet");
-        setSize(800, 720);
+        setSize(900, 860);
+        setMinimumSize(new Dimension(820, 720));
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
+        getContentPane().setBackground(Estilo.FONDO);
         setLayout(new BorderLayout());
 
-        JPanel panelNorte = new JPanel(new GridLayout(3, 1, 5, 5));
+        JPanel panelNorte = new JPanel(new GridLayout(3, 1, 8, 8));
+        panelNorte.setOpaque(false);
+        panelNorte.setBorder(BorderFactory.createEmptyBorder(12, 12, 0, 12));
 
         JPanel panelRegistro = new JPanel(new GridLayout(4, 2, 5, 5));
-        panelRegistro.setBorder(BorderFactory.createTitledBorder("1. Registrar Equipo Directo"));
+        panelRegistro.setOpaque(false);
         panelRegistro.add(new JLabel("Nombre del Equipo:"));
         txtNombreEquipo = new JTextField();
         panelRegistro.add(txtNombreEquipo);
@@ -46,12 +51,12 @@ public class Interfaz extends JFrame {
         panelRegistro.add(new JLabel("Nivel de Fuerza:"));
         txtFuerzaEquipo = new JTextField();
         panelRegistro.add(txtFuerzaEquipo);
-        JButton btnRegistrarEquipo = new JButton("Registrar Equipo");
+        JButton btnRegistrarEquipo = Estilo.boton("Registrar Equipo", Estilo.GRANATE);
         panelRegistro.add(btnRegistrarEquipo);
-        panelNorte.add(panelRegistro);
+        panelNorte.add(conTitulo("1. Registrar Equipo Directo", panelRegistro));
 
         JPanel panelRegJugador = new JPanel(new GridLayout(4, 2, 5, 5));
-        panelRegJugador.setBorder(BorderFactory.createTitledBorder("2. Registrar Jugador (para la Bolsa)"));
+        panelRegJugador.setOpaque(false);
         panelRegJugador.add(new JLabel("Nombre del Jugador:"));
         txtNombreJugador = new JTextField();
         panelRegJugador.add(txtNombreJugador);
@@ -61,68 +66,65 @@ public class Interfaz extends JFrame {
         panelRegJugador.add(new JLabel("Fuerza del Jugador:"));
         txtFuerzaJugador = new JTextField();
         panelRegJugador.add(txtFuerzaJugador);
-        JButton btnRegistrarJugador = new JButton("Agregar Jugador a Bolsa");
+        JButton btnRegistrarJugador = Estilo.boton("Agregar Jugador a Bolsa", Estilo.GRANATE);
         panelRegJugador.add(btnRegistrarJugador);
-        panelNorte.add(panelRegJugador);
+        panelNorte.add(conTitulo("2. Registrar Jugador (para la Bolsa)", panelRegJugador));
 
         JPanel panelBolsa = new JPanel(new GridLayout(2, 2, 5, 5));
-        panelBolsa.setBorder(BorderFactory.createTitledBorder("3. Formar Equipo desde la Bolsa de Jugadores"));
+        panelBolsa.setOpaque(false);
         panelBolsa.add(new JLabel("Nombre del Nuevo Equipo:"));
         txtNombreBolsa = new JTextField();
         panelBolsa.add(txtNombreBolsa);
-        JButton btnCrearDesdeBolsa = new JButton("Generar Equipo con la Bolsa");
+        JButton btnCrearDesdeBolsa = Estilo.boton("Generar Equipo con la Bolsa", Estilo.AZUL_UNSA);
         panelBolsa.add(btnCrearDesdeBolsa);
-        panelNorte.add(panelBolsa);
+        panelNorte.add(conTitulo("3. Formar Equipo desde la Bolsa de Jugadores", panelBolsa));
 
-        add(panelNorte, BorderLayout.NORTH);
+        JPanel norte = new JPanel(new BorderLayout());
+        norte.setOpaque(false);
+        norte.add(crearCabecera(), BorderLayout.NORTH);
+        norte.add(panelNorte, BorderLayout.CENTER);
+        add(norte, BorderLayout.NORTH);
 
         JTabbedPane tabbedPane = new JTabbedPane();
+        tabbedPane.setFont(new Font("SansSerif", Font.BOLD, 14));
 
         // Pestaña 1: Tablas en vivo del torneo
         JPanel panelTablas = new JPanel(new GridLayout(1, 2, 10, 10));
+        panelTablas.setBackground(Estilo.FONDO);
         panelTablas.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
         String[] colPartidos = {"Equipo 1", "Pts 1", "Equipo 2", "Pts 2", "Estado"};
-        modeloPartidos = new DefaultTableModel(colPartidos, 0) {
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        tablaPartidos = new JTable(modeloPartidos);
-        JScrollPane scrollPartidos = new JScrollPane(tablaPartidos);
-        scrollPartidos.setBorder(BorderFactory.createTitledBorder("Partidos de la Ronda Actual"));
+        modeloPartidos = Estilo.modelo(colPartidos);
+        tablaPartidos = Estilo.tabla(modeloPartidos, null, 0, 2);
+        panelTablas.add(conTitulo("Partidos de la Ronda Actual", conBorde(new JScrollPane(tablaPartidos))));
 
         String[] colGanadores = {"#", "Equipo Clasificado", "Estado"};
-        modeloGanadores = new DefaultTableModel(colGanadores, 0) {
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        tablaGanadores = new JTable(modeloGanadores);
-        JScrollPane scrollGanadores = new JScrollPane(tablaGanadores);
-        scrollGanadores.setBorder(BorderFactory.createTitledBorder("Ganadores (Esperando Siguiente Ronda)"));
-
-        panelTablas.add(scrollPartidos);
-        panelTablas.add(scrollGanadores);
+        modeloGanadores = Estilo.modelo(colGanadores);
+        tablaGanadores = Estilo.tabla(modeloGanadores, null, 1);
+        panelTablas.add(conTitulo("Ganadores (Esperando Siguiente Ronda)", conBorde(new JScrollPane(tablaGanadores))));
 
         tabbedPane.addTab("Cuadro de Partidos y Clasificados", panelTablas);
 
         areaResultados = new JTextArea();
         areaResultados.setEditable(false);
-        JScrollPane scrollConsola = new JScrollPane(areaResultados);
-        scrollConsola.setBorder(BorderFactory.createTitledBorder("Historial y Mensajes del Sistema"));
-        tabbedPane.addTab("Registro de Actividad", scrollConsola);
+        JPanel panelConsola = new JPanel(new BorderLayout());
+        panelConsola.setBackground(Estilo.FONDO);
+        panelConsola.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        panelConsola.add(conTitulo("Historial y Mensajes del Sistema", conBorde(new JScrollPane(areaResultados))),
+                BorderLayout.CENTER);
+        tabbedPane.addTab("Registro de Actividad", panelConsola);
 
         add(tabbedPane, BorderLayout.CENTER);
 
         // Panel Inferior: Acciones
         JPanel panelAcciones = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 8));
+        panelAcciones.setBackground(Estilo.FONDO);
         
-        JButton btnVerEquipos = new JButton("Ver Equipos");
-        JButton btnGenerarPartidos = new JButton("Generar Llaves");
-        JButton btnIniciarPartido = new JButton("Siguiente Partido / Jugar");
-        JButton btnGuardar = new JButton("Guardar Local");
-        JButton btnCargar = new JButton("Cargar Local");
+        JButton btnVerEquipos = Estilo.boton("Ver Equipos", Estilo.AZUL_UNSA);
+        JButton btnGenerarPartidos = Estilo.boton("Generar Llaves", Estilo.GRANATE);
+        JButton btnIniciarPartido = Estilo.boton("Siguiente Partido / Jugar", Estilo.GRANATE);
+        JButton btnGuardar = Estilo.boton("Guardar Local", Estilo.VERDE);
+        JButton btnCargar = Estilo.boton("Cargar Local", Estilo.GRIS);
         
         panelAcciones.add(btnVerEquipos);
         panelAcciones.add(btnGenerarPartidos);
@@ -132,7 +134,7 @@ public class Interfaz extends JFrame {
         
         add(panelAcciones, BorderLayout.SOUTH);
 
-        // --- ACCIONES ---
+        // --- ACCIONES (sin cambios) ---
 
         btnRegistrarEquipo.addActionListener(e -> {
             try {
@@ -230,8 +232,8 @@ public class Interfaz extends JFrame {
                         String eqB = (p.getEquipoB() != null) ? p.getEquipoB().getNombre() : "LIBRE";
                         String ganador = (p.getGanador() != null) ? p.getGanador().getNombre() : "Pendiente";
                         sb.append("• ").append(p.getEquipoA().getNombre()).append(" (")
-                          .append(p.getPuntosA()).append(") vs ").append(eqB).append(" (")
-                          .append(p.getPuntosB()).append(") ➔ Ganador: ").append(ganador).append("\n");
+                        .append(p.getPuntosA()).append(") vs ").append(eqB).append(" (")
+                        .append(p.getPuntosB()).append(") ➔ Ganador: ").append(ganador).append("\n");
                     }
                     
                     areaResultados.append("\n" + sb.toString() + "\n");
@@ -248,6 +250,46 @@ public class Interfaz extends JFrame {
                 }
             }
         });
+    }
+
+    // ------------------------------------------------------------------ estilo
+    private JComponent crearCabecera() {
+        JPanel cab = new JPanel();
+        cab.setBackground(Estilo.GRANATE);
+        cab.setLayout(new BoxLayout(cab, BoxLayout.Y_AXIS));
+        cab.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
+
+        JLabel titulo = new JLabel("Torneo de Básquet");
+        titulo.setFont(Estilo.TITULO);
+        titulo.setForeground(Color.WHITE);
+        JLabel sub = new JLabel("Equipos, llaves y marcador en vivo");
+        sub.setFont(Estilo.NORMAL);
+        sub.setForeground(Estilo.TEXTO_CLARO);
+        cab.add(titulo);
+        cab.add(Box.createVerticalStrut(4));
+        cab.add(sub);
+
+        JPanel franja = new JPanel();
+        franja.setBackground(Estilo.AZUL_UNSA);
+        franja.setPreferredSize(new Dimension(1, 4));
+
+        JPanel conFranja = new JPanel(new BorderLayout());
+        conFranja.add(cab, BorderLayout.CENTER);
+        conFranja.add(franja, BorderLayout.SOUTH);
+        return conFranja;
+    }
+
+    /** Tarjeta blanca con título (reemplaza al TitledBorder). */
+    private static JPanel conTitulo(String titulo, JComponent contenido) {
+        JPanel t = Estilo.tarjeta(new BorderLayout(0, 8));
+        t.add(Estilo.subtitulo(titulo), BorderLayout.NORTH);
+        t.add(contenido, BorderLayout.CENTER);
+        return t;
+    }
+
+    private static JScrollPane conBorde(JScrollPane s) {
+        s.setBorder(BorderFactory.createLineBorder(Estilo.BORDE));
+        return s;
     }
 
     private void abrirVentanaPartidoConActualizacion(PartidoBasquet partido) {
