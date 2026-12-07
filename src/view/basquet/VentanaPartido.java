@@ -2,6 +2,7 @@ package view.basquet;
 
 import model.basquet.PartidoBasquet;
 import model.Equipo;
+import view.comun.Estilo;
 
 import javax.swing.*;
 import java.awt.*;
@@ -40,32 +41,42 @@ public class VentanaPartido extends JFrame {
         setTitle("En Vivo: " + partido.getEquipoA().getNombre() + " vs " + partido.getEquipoB().getNombre());
         setSize(750, 520);
         setLocationRelativeTo(null);
+        getContentPane().setBackground(Estilo.FONDO);
         setLayout(new BorderLayout());
 
         JPanel panelSuperior = new JPanel(new GridLayout(2, 1));
+        panelSuperior.setOpaque(false);
+        panelSuperior.setBorder(BorderFactory.createEmptyBorder(12, 12, 4, 12));
         
         lblPeriodo = new JLabel("Período / Cuarto: " + periodoActual, JLabel.CENTER);
         lblPeriodo.setFont(new Font("Arial", Font.BOLD, 16));
+        lblPeriodo.setForeground(Estilo.GRANATE);
         panelSuperior.add(lblPeriodo);
 
         lblCronometro = new JLabel(formatearTiempo(segundosRestantes), JLabel.CENTER);
         lblCronometro.setFont(new Font("Arial", Font.BOLD, 24));
+        lblCronometro.setForeground(Estilo.GRANATE);
         panelSuperior.add(lblCronometro);
 
         add(panelSuperior, BorderLayout.NORTH);
 
         JPanel panelCentro = new JPanel(new BorderLayout());
+        panelCentro.setOpaque(false);
         lblMarcador = new JLabel(actualizarTextoMarcador(), JLabel.CENTER);
         lblMarcador.setFont(new Font("Arial", Font.PLAIN, 16));
+        lblMarcador.setForeground(Estilo.GRANATE);
         panelCentro.add(lblMarcador, BorderLayout.CENTER);
         add(panelCentro, BorderLayout.CENTER);
 
         JPanel panelSurTotal = new JPanel(new BorderLayout());
+        panelSurTotal.setOpaque(false);
+        panelSurTotal.setBorder(BorderFactory.createEmptyBorder(0, 12, 12, 12));
 
         JPanel panelControlTiempo = new JPanel(new FlowLayout());
-        JButton btnPausa = new JButton("Pausar / Reanudar");
-        JButton btnReiniciar = new JButton("Reiniciar Reloj");
-        JButton btnOvertime = new JButton("+ Tiempo Extra (Manual)");
+        panelControlTiempo.setOpaque(false);
+        JButton btnPausa = Estilo.boton("Pausar / Reanudar", Estilo.AZUL_UNSA);
+        JButton btnReiniciar = Estilo.boton("Reiniciar Reloj", Estilo.GRIS);
+        JButton btnOvertime = Estilo.boton("+ Tiempo Extra (Manual)", Estilo.GRANATE);
         
         panelControlTiempo.add(btnPausa);
         panelControlTiempo.add(btnReiniciar);
@@ -73,27 +84,17 @@ public class VentanaPartido extends JFrame {
         panelSurTotal.add(panelControlTiempo, BorderLayout.NORTH);
 
         JPanel panelPuntos = new JPanel(new GridLayout(1, 2, 10, 10));
+        panelPuntos.setOpaque(false);
 
-        JPanel panelEquipoA = new JPanel(new GridLayout(3, 1, 5, 5));
-        panelEquipoA.setBorder(BorderFactory.createTitledBorder(partido.getEquipoA().getNombre()));
-        JButton btnA1 = new JButton("+1 (Tiro Libre)");
-        JButton btnA2 = new JButton("+2 (Canasta)");
-        JButton btnA3 = new JButton("+3 (Triple)");
-        panelEquipoA.add(btnA1);
-        panelEquipoA.add(btnA2);
-        panelEquipoA.add(btnA3);
+        JButton btnA1 = Estilo.boton("+1 (Tiro Libre)", Estilo.AZUL_UNSA);
+        JButton btnA2 = Estilo.boton("+2 (Canasta)", Estilo.AZUL_UNSA);
+        JButton btnA3 = Estilo.boton("+3 (Triple)", Estilo.AZUL_UNSA);
+        JButton btnB1 = Estilo.boton("+1 (Tiro Libre)", Estilo.AZUL_UNSA);
+        JButton btnB2 = Estilo.boton("+2 (Canasta)", Estilo.AZUL_UNSA);
+        JButton btnB3 = Estilo.boton("+3 (Triple)", Estilo.AZUL_UNSA);
 
-        JPanel panelEquipoB = new JPanel(new GridLayout(3, 1, 5, 5));
-        panelEquipoB.setBorder(BorderFactory.createTitledBorder(partido.getEquipoB().getNombre()));
-        JButton btnB1 = new JButton("+1 (Tiro Libre)");
-        JButton btnB2 = new JButton("+2 (Canasta)");
-        JButton btnB3 = new JButton("+3 (Triple)");
-        panelEquipoB.add(btnB1);
-        panelEquipoB.add(btnB2);
-        panelEquipoB.add(btnB3);
-
-        panelPuntos.add(panelEquipoA);
-        panelPuntos.add(panelEquipoB);
+        panelPuntos.add(tarjetaEquipo(partido.getEquipoA().getNombre(), btnA1, btnA2, btnA3));
+        panelPuntos.add(tarjetaEquipo(partido.getEquipoB().getNombre(), btnB1, btnB2, btnB3));
         panelSurTotal.add(panelPuntos, BorderLayout.CENTER);
 
         add(panelSurTotal, BorderLayout.SOUTH);
@@ -142,6 +143,19 @@ public class VentanaPartido extends JFrame {
             }
         });
         timer.start();
+    }
+
+    /** Tarjeta blanca con el nombre del equipo y sus tres botones de puntos. */
+    private JPanel tarjetaEquipo(String nombre, JButton b1, JButton b2, JButton b3) {
+        JPanel botones = new JPanel(new GridLayout(3, 1, 5, 5));
+        botones.setOpaque(false);
+        botones.add(b1);
+        botones.add(b2);
+        botones.add(b3);
+        JPanel t = Estilo.tarjeta(new BorderLayout(0, 8));
+        t.add(Estilo.subtitulo(nombre), BorderLayout.NORTH);
+        t.add(botones, BorderLayout.CENTER);
+        return t;
     }
 
     private void manejarFinDePeriodo() {
@@ -212,7 +226,7 @@ public class VentanaPartido extends JFrame {
         }
 
         return "<html><center><h2><b>" + partido.getEquipoA().getNombre() + "</b>: " + partido.getPuntosA() + 
-               " &nbsp;&nbsp; VS &nbsp;&nbsp; <b>" + partido.getEquipoB().getNombre() + "</b>: " + partido.getPuntosB() + 
-               "</h2>" + estadoGanador + "</center></html>";
+            " &nbsp;&nbsp; VS &nbsp;&nbsp; <b>" + partido.getEquipoB().getNombre() + "</b>: " + partido.getPuntosB() + 
+            "</h2>" + estadoGanador + "</center></html>";
     }
 }
