@@ -14,6 +14,9 @@ import model.Jugador;
  */
 public class TorneoFutbol {
 
+    /** Titulares que necesita cada equipo para poder generar el fixture. */
+    public static final int MIN_TITULARES = 11;
+
     private final String nombre;
     private final ArrayList<Equipo> equipos;
     private final ArrayList<PartidoFutbol> partidos;
@@ -54,7 +57,8 @@ public class TorneoFutbol {
         equipos.add(nuevo);
     }
 
-    /** Agrega un jugador a un equipo inscrito, verificando que su ID no exista en ningun equipo del torneo. */
+    /** Agrega un jugador a un equipo inscrito, verificando que su ID no exista en ningun equipo del torneo.
+     *  Se permite aun con el fixture generado (suplentes durante el torneo). */
     public void agregarJugador(EquipoFutbol equipo, JugadorFutbol jugador) {
         if (equipo == null || jugador == null) {
             throw new IllegalArgumentException("Equipo y jugador son obligatorios");
@@ -96,6 +100,13 @@ public class TorneoFutbol {
         }
         if (fixtureGenerado) {
             throw new IllegalStateException("El fixture ya fue generado");
+        }
+        for (Equipo e : equipos) {
+            int titulares = (e instanceof EquipoFutbol) ? ((EquipoFutbol) e).contarTitulares() : 0;
+            if (titulares < MIN_TITULARES) {
+                throw new IllegalStateException("El equipo " + e.getNombre() + " tiene " + titulares
+                        + " titulares y se necesitan " + MIN_TITULARES + " para generar el fixture");
+            }
         }
         for (int i = 0; i < equipos.size(); i++) {
             for (int j = i + 1; j < equipos.size(); j++) {

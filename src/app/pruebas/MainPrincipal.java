@@ -78,7 +78,7 @@ public class MainPrincipal extends JFrame {
                 VentanaVoley ventanaVoley = new VentanaVoley();
                 ventanaVoley.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
                 ventanaVoley.addWindowListener(new WindowAdapter() {
-                     public void windowClosed(WindowEvent windowEvent) {
+                    public void windowClosed(WindowEvent windowEvent) {
                         new MainPrincipal().setVisible(true);
                     }
                 });
@@ -92,7 +92,7 @@ public class MainPrincipal extends JFrame {
                 VentanaPrincipal ventanaTenis = new VentanaPrincipal();
                 ventanaTenis.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
                 ventanaTenis.addWindowListener(new WindowAdapter() {
-                     public void windowClosed(WindowEvent windowEvent) {
+                    public void windowClosed(WindowEvent windowEvent) {
                         new MainPrincipal().setVisible(true);
                     }
                 });
