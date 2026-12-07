@@ -3,6 +3,10 @@ import view.voley.VentanaVoley;
 
 public class MainVoley {
     public static void main(String[] args) {
-        new VentanaVoley();
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            VentanaVoley v = new VentanaVoley();
+            v.setDefaultCloseOperation(javax.swing.JFrame.EXIT_ON_CLOSE);
+            v.setVisible(true);
+        });
     }
 }
