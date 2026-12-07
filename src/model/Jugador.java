@@ -1,9 +1,13 @@
 package model;
 
 import java.io.Serializable;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class Jugador implements Serializable {
     private static final long serialVersionUID = 1L;
+
+    /** Secuencia para los IDs automáticos: evita repetidos aunque se creen varios jugadores en el mismo milisegundo. */
+    private static final AtomicLong SECUENCIA = new AtomicLong(System.currentTimeMillis());
 
     private final String nombre;
     private String id;
@@ -35,7 +39,7 @@ public class Jugador implements Serializable {
             throw new IllegalArgumentException("El nombre del jugador es obligatorio");
         }
         this.nombre = nombre;
-        this.id = "AUTO-" + System.currentTimeMillis();
+        this.id = "AUTO-" + SECUENCIA.incrementAndGet();
         this.posicion = "General";
         this.numeroCamiseta = 0;
         this.ranking = ranking;
