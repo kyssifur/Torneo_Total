@@ -1,19 +1,16 @@
 package app.pruebas;
-import com.formdev.flatlaf.FlatLightLaf;
+
 import view.basquet.Interfaz;
-import javax.swing.*;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
 public class MainBasquet {
     public static void main(String[] args) {
         try {
-            UIManager.setLookAndFeel(new FlatLightLaf());
+            UIManager.setLookAndFeel("com.formdev.flatlaf.FlatLightLaf");
         } catch (Exception ex) {
-            System.err.println("Error: Por favor espere un momento y vuelva a intentar.");
+            // FlatLaf no está en lib/: se usa el aspecto por defecto
         }
-
-        SwingUtilities.invokeLater(() -> {
-            Interfaz ventana = new Interfaz();
-            ventana.setVisible(true);
-        });
+        SwingUtilities.invokeLater(() -> new Interfaz().setVisible(true));
     }
 }
