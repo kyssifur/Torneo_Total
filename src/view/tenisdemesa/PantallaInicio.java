@@ -12,6 +12,9 @@ import java.awt.*;
 /**
  * Pantalla con la que arranca el módulo: Crear un torneo nuevo, Abrir uno guardado o Salir.
  * La ventana de trabajo se crea al elegir el primer torneo y se reutiliza después.
+ *
+ * Si se abre desde el menú principal (Main) NO cierra el programa: solo se cierra a sí misma
+ * y Main vuelve a mostrar el menú. Solo cuando se ejecuta el módulo por separado cierra todo.
  */
 public class PantallaInicio extends JFrame {
     private static final long serialVersionUID = 1L;
@@ -19,12 +22,20 @@ public class PantallaInicio extends JFrame {
 
     private final transient TenisDeMesaController controlador = new TenisDeMesaController();
     private final transient ArchivoTorneoController archivo;
+    private final boolean independiente;
     private VentanaPrincipal ventana;
 
+    /** Uso desde el menú principal (Main): al salir solo se cierra esta ventana. */
     public PantallaInicio() {
+        this(false);
+    }
+
+    /** @param independiente true solo si el módulo se ejecuta por separado (cierra todo el programa al salir) */
+    public PantallaInicio(boolean independiente) {
         super("Torneo de Tenis de Mesa");
+        this.independiente = independiente;
         this.archivo = new ArchivoTorneoController(controlador, new RepositorioTorneoTTCsv());
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setDefaultCloseOperation(independiente ? EXIT_ON_CLOSE : DISPOSE_ON_CLOSE);
 
         JPanel fondo = new JPanel(new GridBagLayout());
         fondo.setBackground(Estilo.FONDO);
@@ -48,7 +59,7 @@ public class PantallaInicio extends JFrame {
 
         JButton btnCrear = Estilo.boton("Crear torneo", Estilo.GRANATE);
         JButton btnAbrir = Estilo.boton("Abrir torneo", Estilo.AZUL_UNSA);
-        JButton btnSalir = Estilo.boton("Salir", Estilo.GRIS);
+        JButton btnSalir = Estilo.boton(independiente ? "Salir" : "Volver al menú", Estilo.GRIS);
         for (JButton b : new JButton[]{btnCrear, btnAbrir, btnSalir}) {
             b.setFont(Estilo.SUBTITULO);
             b.setPreferredSize(new Dimension(280, 48));
@@ -62,7 +73,7 @@ public class PantallaInicio extends JFrame {
 
         btnCrear.addActionListener(e -> crear());
         btnAbrir.addActionListener(e -> abrir());
-        btnSalir.addActionListener(e -> System.exit(0));
+        btnSalir.addActionListener(e -> salir());
 
         fondo.add(tarjeta);
         setContentPane(fondo);
@@ -70,6 +81,14 @@ public class PantallaInicio extends JFrame {
         setSize(560, 460);
         setMinimumSize(new Dimension(480, 420));
         setLocationRelativeTo(null);
+    }
+
+    private void salir() {
+        if (independiente) {
+            System.exit(0);
+        } else {
+            dispose();   // Main detecta windowClosed y vuelve al menú
+        }
     }
 
     /** Crear: pide el nombre y abre un torneo vacío. */
@@ -104,27 +123,33 @@ public class PantallaInicio extends JFrame {
 
     private void abrirVentana() {
         if (ventana == null) {
-            ventana = new VentanaPrincipal(controlador, archivo, () -> setVisible(true));
+            // Embebido: al cerrar la ventana de trabajo también se cierra esta pantalla y Main vuelve al menú.
+            ventana = new VentanaPrincipal(controlador, archivo, () -> setVisible(true),
+                independiente ? null : this::dispose);
         }
         ventana.mostrarTorneoActual();
         ventana.setVisible(true);
         setVisible(false);
     }
 
-    /** Arranca el programa. Es el único lugar donde se elige el aspecto visual (Look and Feel). */
+    /** Arranca el programa por separado. Es el único lugar donde se elige el aspecto visual (Look and Feel). */
     public static void iniciar() {
         SwingUtilities.invokeLater(() -> {
             try {
-                for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-                    if ("Nimbus".equals(info.getName())) {
-                        UIManager.setLookAndFeel(info.getClassName());
-                        break;
+                UIManager.setLookAndFeel("com.formdev.flatlaf.FlatLightLaf");
+            } catch (Exception sinFlatLaf) {
+                try {
+                    for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
+                        if ("Nimbus".equals(info.getName())) {
+                            UIManager.setLookAndFeel(info.getClassName());
+                            break;
+                        }
                     }
+                } catch (Exception ignorada) {
+                    // se usa el aspecto por defecto
                 }
-            } catch (Exception ignorada) {
-                // si Nimbus no está disponible se usa el aspecto por defecto
             }
-            new PantallaInicio().setVisible(true);
+            new PantallaInicio(true).setVisible(true);
         });
     }
 
