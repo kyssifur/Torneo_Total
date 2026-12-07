@@ -1,7 +1,13 @@
 package controller;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import model.Equipo;
 import model.futbol.EquipoFutbol;
@@ -11,6 +17,7 @@ import model.futbol.FilaPosicionFutbol;
 import model.futbol.JugadorFutbol;
 import model.futbol.PartidoFutbol;
 import model.futbol.TorneoFutbol;
+import persistencia.ArchivosCsv;
 import persistencia.PersistenciaException;
 import persistencia.futbol.RepositorioFutbolArchivo;
 
@@ -20,6 +27,7 @@ import persistencia.futbol.RepositorioFutbolArchivo;
  * Las excepciones del modelo (IllegalArgumentException / IllegalStateException)
  * se dejan subir para que la vista las muestre al usuario.
  * Los datos se guardan en datos/futbol/ (CSV) tras cada cambio y se cargan al crear el controlador.
+ * Ademas se pueden guardar copias con nombre en datos/futbol/torneos/<nombre>/ y volver a abrirlas.
  */
 public class FutbolController {
 
@@ -65,6 +73,74 @@ public class FutbolController {
 
     public String getNombreTorneo() {
         return torneo.getNombre();
+    }
+
+    // ---------- Guardar como / Abrir ----------
+
+    private Path carpetaGuardados() {
+        return ArchivosCsv.carpetaDeporte("futbol").resolve("torneos");
+    }
+
+    /** Quita caracteres que no sirven como nombre de carpeta. */
+    private String nombreSeguro(String nombre) {
+        String limpio = nombre == null ? "" : nombre.trim().replaceAll("[\\\\/:*?\"<>|]", "_");
+        if (limpio.isEmpty() || limpio.startsWith(".")) {
+            throw new IllegalArgumentException("Escribe un nombre válido para guardar el torneo");
+        }
+        return limpio;
+    }
+
+    public boolean existeGuardado(String nombre) {
+        return Files.isDirectory(carpetaGuardados().resolve(nombreSeguro(nombre)));
+    }
+
+    /** Copia el torneo actual a datos/futbol/torneos/<nombre>/ (sobrescribe si ya existe). */
+    public void guardarComo(String nombre) {
+        Path destino = carpetaGuardados().resolve(nombreSeguro(nombre));
+        try {
+            new RepositorioFutbolArchivo(torneo, destino).guardar();
+        } catch (PersistenciaException ex) {
+            throw new IllegalStateException("No se pudo guardar el torneo: " + ex.getMessage(), ex);
+        }
+    }
+
+    /** Nombres de los torneos guardados, en orden alfabético. */
+    public List<String> listarGuardados() {
+        Path base = carpetaGuardados();
+        if (!Files.isDirectory(base)) {
+            return new ArrayList<>();
+        }
+        try (Stream<Path> hijos = Files.list(base)) {
+            return hijos.filter(p -> Files.isRegularFile(p.resolve("torneo.csv")))
+                    .map(p -> p.getFileName().toString())
+                    .sorted(String.CASE_INSENSITIVE_ORDER)
+                    .collect(Collectors.toList());
+        } catch (IOException e) {
+            throw new IllegalStateException("No se pudo leer la carpeta de torneos guardados", e);
+        }
+    }
+
+    /** Carga un torneo guardado y lo deja como torneo actual. Si falla, el actual no cambia. */
+    public void abrirGuardado(String nombre) {
+        Path origen = carpetaGuardados().resolve(nombreSeguro(nombre));
+        Path archivoTorneo = origen.resolve("torneo.csv");
+        if (!Files.isRegularFile(archivoTorneo)) {
+            throw new IllegalArgumentException("No existe el torneo guardado \"" + nombre + "\"");
+        }
+        TorneoFutbol cargado;
+        try {
+            if (ArchivosCsv.leer(archivoTorneo).isEmpty()) {
+                throw new IllegalStateException("El torneo guardado \"" + nombre + "\" está vacío o dañado");
+            }
+            RepositorioFutbolArchivo lector = new RepositorioFutbolArchivo(new TorneoFutbol("temporal"), origen);
+            lector.cargar();
+            cargado = lector.getTorneo();
+        } catch (PersistenciaException ex) {
+            throw new IllegalStateException("No se pudo abrir el torneo: " + ex.getMessage(), ex);
+        }
+        this.torneo = cargado;
+        repositorio.setTorneo(cargado);
+        guardar(); // pasa a ser el torneo actual y se autoguarda en datos/futbol/
     }
 
     // ---------- Equipos y jugadores ----------
