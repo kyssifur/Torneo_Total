@@ -17,7 +17,7 @@ public class PanelGrupos extends JPanel {
     private final JPanel cuerpo = new JPanel(new BorderLayout());
     private final JLabel lblProgreso = new JLabel(" ");
     private final JProgressBar barra = new JProgressBar(0, 1);
-    private final JButton btnLlaves = Estilo.boton("Ir a las llaves  ▶", Estilo.NARANJA);
+    private final JButton btnLlaves = Estilo.boton("Ir a las llaves  ▶", Estilo.GRANATE);
 
     public PanelGrupos(VentanaPrincipal app) {
         this.app = app;
@@ -175,7 +175,7 @@ public class PanelGrupos extends JPanel {
             boton.setEnabled(false);
         } else {
             texto.setText("<html>" + a + " &nbsp;<span style='color:#6B7785'>vs</span>&nbsp; " + b + "</html>");
-            boton = Estilo.botonCompacto("Registrar", Estilo.NARANJA);
+            boton = Estilo.botonCompacto("Registrar", Estilo.GRANATE);
             boton.addActionListener(e -> app.registrarResultado(p));
         }
         fila.add(texto, BorderLayout.CENTER);

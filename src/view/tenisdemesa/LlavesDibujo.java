@@ -179,7 +179,7 @@ public class LlavesDibujo extends JPanel {
 
         // títulos de columna
         g.setFont(Estilo.SUBTITULO);
-        g.setColor(Estilo.AZUL);
+        g.setColor(Estilo.GRANATE);
         for (int r = 0; r < rondas.size(); r++) {
             centrado(g, rondas.get(r).titulo, M + r * (W + G), W, TOP - 22);
         }
@@ -221,7 +221,7 @@ public class LlavesDibujo extends JPanel {
         int x1 = origen.r.x + origen.r.width, y1 = origen.r.y + origen.r.height / 2;
         int x2 = destino.x, y2 = destino.y + destino.height / 2;
         int xm = x1 + 12 + desplazamiento;
-        g.setColor(Estilo.AZUL_CLARO);
+        g.setColor(Estilo.AZUL_UNSA);
         g.drawLine(x1, y1, xm, y1);
         g.drawLine(xm, y1, xm, y2);
         g.drawLine(xm, y2, x2, y2);
@@ -275,7 +275,7 @@ public class LlavesDibujo extends JPanel {
         RoundRectangle2D forma = new RoundRectangle2D.Float(c.r.x, c.r.y, c.r.width, c.r.height, 10, 10);
         g.setColor(new Color(0xEAF1FA));
         g.fill(forma);
-        g.setColor(Estilo.AZUL_CLARO);
+        g.setColor(Estilo.AZUL_UNSA);
         g.draw(forma);
         g.setFont(Estilo.NORMAL);
         FontMetrics fm = g.getFontMetrics();
@@ -296,7 +296,7 @@ public class LlavesDibujo extends JPanel {
         g.setStroke(new BasicStroke(1f));
         if (hay) {
             g.setFont(new Font("SansSerif", Font.BOLD, 17));
-            g.setColor(Estilo.AZUL);
+            g.setColor(Estilo.GRANATE);
             FontMetrics fm = g.getFontMetrics();
             centradoVertical(g, recortar(campeon.getNombre(), fm, r.width - 20), r.x, r.width, r);
         } else {

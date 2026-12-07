@@ -19,10 +19,10 @@ public class PanelJugadores extends JPanel {
     private final JLabel lblContador = Estilo.subtitulo(" ");
     private final JLabel lblAviso = new JLabel(" ");
 
-    private final JButton btnAgregar = Estilo.boton("Agregar jugador", Estilo.VERDE);
-    private final JButton btnEditar = Estilo.boton("Editar", Estilo.AZUL_CLARO);
+    private final JButton btnAgregar = Estilo.boton("Agregar jugador", Estilo.GRANATE);
+    private final JButton btnEditar = Estilo.boton("Editar", Estilo.AZUL_UNSA);
     private final JButton btnEliminar = Estilo.boton("Eliminar", Estilo.ROJO);
-    private final JButton btnGrupos = Estilo.boton("Crear grupos  ▶", Estilo.NARANJA);
+    private final JButton btnGrupos = Estilo.boton("Crear grupos  ▶", Estilo.GRANATE);
 
     private boolean bloqueado = false;
 

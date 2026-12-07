@@ -180,7 +180,7 @@ public class EstrellasFuerza extends JComponent {
         }
         if (editable && isFocusOwner()) {
             g.setComposite(AlphaComposite.SrcOver);
-            g.setColor(Estilo.AZUL_CLARO);
+            g.setColor(Estilo.AZUL_UNSA);
             g.setStroke(new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, new float[]{2f, 2f}, 0f));
             g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 6, 6);
         }

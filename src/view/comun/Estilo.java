@@ -12,15 +12,20 @@ import java.util.function.IntFunction;
 public final class Estilo {
     private Estilo() {}
 
-    public static final Color AZUL = new Color(0x1B3A5C);
-    public static final Color AZUL_CLARO = new Color(0x3A6EA5);
-    public static final Color NARANJA = new Color(0xE8833A);
-    public static final Color VERDE = new Color(0x2E9E6B);
-    public static final Color ROJO = new Color(0xC8483F);
-    public static final Color GRIS = new Color(0x6B7785);
-    public static final Color FONDO = new Color(0xF2F4F7);
-    public static final Color BORDE = new Color(0xD3D9E1);
-    public static final Color VERDE_SUAVE = new Color(0xDDF3E6);
+    // ---- Paleta institucional UNSA
+    public static final Color GRANATE = new Color(0x5E151D);        // cabeceras, títulos, acción principal
+    public static final Color GRANATE_HOVER = new Color(0x7D2A33);  // hover y bordes activos
+    public static final Color AZUL_UNSA = new Color(0x141E42);      // acento secundario
+    public static final Color FONDO = new Color(0xFAF7F5);
+    public static final Color BORDE = new Color(0xC8C8C8);          // solo líneas y bordes, nunca texto
+    public static final Color GRIS = new Color(0x5C514E);           // texto suave
+    public static final Color TEXTO_CLARO = new Color(0xEBDCD9);    // texto sobre granate
+
+    // ---- Colores de estado
+    public static final Color VERDE = new Color(0x2E9E6B);          // guardar / éxito
+    public static final Color ROJO = new Color(0xC8483F);           // eliminar / error
+    public static final Color VERDE_SUAVE = new Color(0xDDF3E6);    // fila ganadora
+    public static final Color NARANJA = new Color(0xE8833A);        // SOLO borde de "partido pendiente"
 
     public static final Font TITULO = new Font("SansSerif", Font.BOLD, 22);
     public static final Font SUBTITULO = new Font("SansSerif", Font.BOLD, 15);
@@ -64,7 +69,7 @@ public final class Estilo {
             Color c;
             if (!isEnabled()) c = new Color(0xDDE2E8);
             else if (getModel().isPressed()) c = base.darker().darker();
-            else if (encima) c = base.darker();
+            else if (encima) c = base.equals(GRANATE) ? GRANATE_HOVER : base.darker();
             else c = base;
             g2.setColor(c);
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
@@ -86,7 +91,7 @@ public final class Estilo {
     public static JLabel subtitulo(String texto) {
         JLabel l = new JLabel(texto);
         l.setFont(SUBTITULO);
-        l.setForeground(AZUL);
+        l.setForeground(GRANATE);
         return l;
     }
 
@@ -99,7 +104,7 @@ public final class Estilo {
         caja.setLayout(new BoxLayout(caja, BoxLayout.Y_AXIS));
         JLabel t = new JLabel(titulo);
         t.setFont(TITULO);
-        t.setForeground(AZUL);
+        t.setForeground(GRANATE);
         t.setAlignmentX(Component.CENTER_ALIGNMENT);
         JLabel d = new JLabel(detalle);
         d.setFont(NORMAL);
