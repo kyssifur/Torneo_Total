@@ -14,7 +14,7 @@ import java.util.List;
 
 public class Interfaz extends JFrame {
     private BasquetController controller;
-    
+
     private JTextField txtNombreEquipo, txtRankingEquipo, txtFuerzaEquipo;
     private JTextField txtNombreJugador, txtRankingJugador, txtFuerzaJugador;
     private JTextField txtNombreBolsa;
@@ -29,8 +29,8 @@ public class Interfaz extends JFrame {
         controller = new BasquetController("Torneo de Básquet Interfacultades");
 
         setTitle("Gestión de Torneo de Básquet");
-        setSize(900, 860);
-        setMinimumSize(new Dimension(820, 720));
+        Estilo.ajustarTamano(this, 900, 860);
+        setMinimumSize(new Dimension(780, 560));
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         getContentPane().setBackground(Estilo.FONDO);
@@ -119,22 +119,22 @@ public class Interfaz extends JFrame {
         // Panel Inferior: Acciones
         JPanel panelAcciones = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 8));
         panelAcciones.setBackground(Estilo.FONDO);
-        
+
         JButton btnVerEquipos = Estilo.boton("Ver Equipos", Estilo.AZUL_UNSA);
         JButton btnGenerarPartidos = Estilo.boton("Generar Llaves", Estilo.GRANATE);
         JButton btnIniciarPartido = Estilo.boton("Siguiente Partido / Jugar", Estilo.GRANATE);
         JButton btnGuardar = Estilo.boton("Guardar Local", Estilo.VERDE);
         JButton btnCargar = Estilo.boton("Cargar Local", Estilo.GRIS);
-        
+
         panelAcciones.add(btnVerEquipos);
         panelAcciones.add(btnGenerarPartidos);
         panelAcciones.add(btnIniciarPartido);
         panelAcciones.add(btnGuardar);
         panelAcciones.add(btnCargar);
-        
+
         add(panelAcciones, BorderLayout.SOUTH);
 
-        // --- ACCIONES (sin cambios) ---
+        // --- ACCIONES ---
 
         btnRegistrarEquipo.addActionListener(e -> {
             try {
@@ -218,16 +218,16 @@ public class Interfaz extends JFrame {
                 abrirVentanaPartidoConActualizacion(siguientePartido);
             } else {
                 String resultadoSiguienteRonda = controller.handleGenerarSiguienteRonda();
-                
+
                 // Verificamos si el torneo ya terminó (el texto devuelto contiene "TORNEO FINALIZADO")
                 if (resultadoSiguienteRonda.contains("TORNEO FINALIZADO")) {
                     actualizarTablasTorneo();
-                    
+
                     List<PartidoBasquet> todasLasLlaves = controller.getTorneo().getLlaves();
                     StringBuilder sb = new StringBuilder();
                     sb.append("🏆 ").append(resultadoSiguienteRonda).append(" 🏆\n\n");
                     sb.append("--- RECUENTO TOTAL DE PARTIDOS ---\n");
-                    
+
                     for (PartidoBasquet p : todasLasLlaves) {
                         String eqB = (p.getEquipoB() != null) ? p.getEquipoB().getNombre() : "LIBRE";
                         String ganador = (p.getGanador() != null) ? p.getGanador().getNombre() : "Pendiente";
@@ -235,7 +235,7 @@ public class Interfaz extends JFrame {
                         .append(p.getPuntosA()).append(") vs ").append(eqB).append(" (")
                         .append(p.getPuntosB()).append(") ➔ Ganador: ").append(ganador).append("\n");
                     }
-                    
+
                     areaResultados.append("\n" + sb.toString() + "\n");
                     JOptionPane.showMessageDialog(this, sb.toString(), "¡Cuadro de Honor Final!", JOptionPane.INFORMATION_MESSAGE);
                 } else {
@@ -249,6 +249,20 @@ public class Interfaz extends JFrame {
                     }
                 }
             }
+        });
+
+        // Guardar y cargar (antes estos botones no tenían ninguna acción)
+        btnGuardar.addActionListener(e -> {
+            String msg = controller.guardarDatosLocales();
+            areaResultados.append(msg + "\n");
+            JOptionPane.showMessageDialog(this, msg, "Guardar", JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        btnCargar.addActionListener(e -> {
+            String msg = controller.cargarDatosLocales();
+            areaResultados.append(msg + "\n");
+            actualizarTablasTorneo();
+            JOptionPane.showMessageDialog(this, msg, "Cargar", JOptionPane.INFORMATION_MESSAGE);
         });
     }
 
@@ -315,7 +329,7 @@ public class Interfaz extends JFrame {
 
         for (PartidoBasquet p : llavesActuales) {
             String eq1 = (p.getEquipoA() != null) ? p.getEquipoA().getNombre() : "Por definir";
-            String eq2 = (p.getEquipoB() != null) ? p.getEquipoB().getNombre() : "PASE LIBRE: Avanza a siguiente ronda por falta de rival.";            
+            String eq2 = (p.getEquipoB() != null) ? p.getEquipoB().getNombre() : "PASE LIBRE: Avanza a siguiente ronda por falta de rival.";
             int pts1 = p.getPuntosA();
             int pts2 = p.getPuntosB();
 

@@ -21,11 +21,11 @@ public class VentanaPartido extends JFrame {
     public VentanaPartido(PartidoBasquet partido) {
         this.partido = partido;
 
-        String inputTiempo = JOptionPane.showInputDialog(this, 
-                "Ingresa la duración del período en minutos (ej: 10 o 12):", 
-                "Configurar Tiempo de Juego", 
+        String inputTiempo = JOptionPane.showInputDialog(this,
+                "Ingresa la duración del período en minutos (ej: 10 o 12):",
+                "Configurar Tiempo de Juego",
                 JOptionPane.QUESTION_MESSAGE);
-        
+
         int minutosLeidos = 10;
         try {
             if (inputTiempo != null && !inputTiempo.trim().isEmpty()) {
@@ -34,20 +34,25 @@ public class VentanaPartido extends JFrame {
         } catch (NumberFormatException e) {
             minutosLeidos = 10;
         }
-        
+        if (minutosLeidos <= 0) {
+            minutosLeidos = 10;
+        }
+
         this.duracionMinutos = minutosLeidos;
         this.segundosRestantes = this.duracionMinutos * 60;
 
         setTitle("En Vivo: " + partido.getEquipoA().getNombre() + " vs " + partido.getEquipoB().getNombre());
         setSize(750, 520);
         setLocationRelativeTo(null);
+        // Al cerrar se libera la ventana (y abajo se detiene el cronómetro)
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         getContentPane().setBackground(Estilo.FONDO);
         setLayout(new BorderLayout());
 
         JPanel panelSuperior = new JPanel(new GridLayout(2, 1));
         panelSuperior.setOpaque(false);
         panelSuperior.setBorder(BorderFactory.createEmptyBorder(12, 12, 4, 12));
-        
+
         lblPeriodo = new JLabel("Período / Cuarto: " + periodoActual, JLabel.CENTER);
         lblPeriodo.setFont(new Font("Arial", Font.BOLD, 16));
         lblPeriodo.setForeground(Estilo.GRANATE);
@@ -77,7 +82,7 @@ public class VentanaPartido extends JFrame {
         JButton btnPausa = Estilo.boton("Pausar / Reanudar", Estilo.AZUL_UNSA);
         JButton btnReiniciar = Estilo.boton("Reiniciar Reloj", Estilo.GRIS);
         JButton btnOvertime = Estilo.boton("+ Tiempo Extra (Manual)", Estilo.GRANATE);
-        
+
         panelControlTiempo.add(btnPausa);
         panelControlTiempo.add(btnReiniciar);
         panelControlTiempo.add(btnOvertime);
@@ -143,6 +148,14 @@ public class VentanaPartido extends JFrame {
             }
         });
         timer.start();
+
+        // Si se cierra la ventana, el cronómetro debe detenerse (evita diálogos fantasma)
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                timer.stop();
+            }
+        });
     }
 
     /** Tarjeta blanca con el nombre del equipo y sus tres botones de puntos. */
@@ -159,13 +172,11 @@ public class VentanaPartido extends JFrame {
     }
 
     private void manejarFinDePeriodo() {
-        partido.registrarMarcador(partido.getPuntosA(), partido.getPuntosB());
-
         if (periodoActual < MAX_PERIODOS_REGULARES) {
-            JOptionPane.showMessageDialog(this, 
-                "¡Terminó el Período " + periodoActual + "!\nMarcador parcial:\n" + 
-                partido.getEquipoA().getNombre() + " (" + partido.getPuntosA() + ") - " + 
-                partido.getEquipoB().getNombre() + " (" + partido.getPuntosB() + ")\n\nPresiona Aceptar para iniciar el siguiente período.", 
+            JOptionPane.showMessageDialog(this,
+                "¡Terminó el Período " + periodoActual + "!\nMarcador parcial:\n" +
+                partido.getEquipoA().getNombre() + " (" + partido.getPuntosA() + ") - " +
+                partido.getEquipoB().getNombre() + " (" + partido.getPuntosB() + ")\n\nPresiona Aceptar para iniciar el siguiente período.",
                 "Fin de Período", JOptionPane.INFORMATION_MESSAGE);
 
             periodoActual++;
@@ -175,25 +186,23 @@ public class VentanaPartido extends JFrame {
             timer.start();
             estaPausado = false;
 
-        } else {
+        } else if (partido.getPuntosA() != partido.getPuntosB()) {
+            // Fin del partido: recién ahora se define el ganador
+            partido.finalizar();
             Equipo ganador = partido.getGanador();
+            JOptionPane.showMessageDialog(this,
+                " ¡PARTIDO TERMINADO! \n\nEl ganador es: " + ganador.getNombre() +
+                "\nMarcador Final:\n" + partido.getEquipoA().getNombre() + " (" + partido.getPuntosA() + ") vs " +
+                partido.getEquipoB().getNombre() + " (" + partido.getPuntosB() + ")",
+                "Resultado Final", JOptionPane.INFORMATION_MESSAGE);
+            dispose();
 
-            if (ganador != null) {
-                JOptionPane.showMessageDialog(this, 
-                    " ¡PARTIDO TERMINADO! \n\nEl ganador es: " + ganador.getNombre() + 
-                    "\nMarcador Final:\n" + partido.getEquipoA().getNombre() + " (" + partido.getPuntosA() + ") vs " + 
-                    partido.getEquipoB().getNombre() + " (" + partido.getPuntosB() + ")", 
-                    "Resultado Final", JOptionPane.INFORMATION_MESSAGE);
-                dispose();
-            } else {
-                JOptionPane.showMessageDialog(this, 
-                    " ¡EMPATE AL FINAL DEL TIEMPO REGULAR! \n\nMarcador: " + partido.getPuntosA() + " - " + partido.getPuntosB() + 
-                    "\n\nEl partido está empatado. Usa el botón '+ Tiempo Extra (Manual)' para jugar 5 minutos más.", 
-                    "Empate", JOptionPane.WARNING_MESSAGE);
-                
-                periodoActual++;
-                lblPeriodo.setText("⚡ TIEMPO EXTRA (Período " + periodoActual + ")");
-            }
+        } else {
+            JOptionPane.showMessageDialog(this,
+                " ¡EMPATE AL FINAL DEL TIEMPO REGULAR! \n\nMarcador: " + partido.getPuntosA() + " - " + partido.getPuntosB() +
+                "\n\nEl partido está empatado. Usa el botón '+ Tiempo Extra (Manual)' para jugar 5 minutos más.",
+                "Empate", JOptionPane.WARNING_MESSAGE);
+            // El período lo incrementa el botón de tiempo extra
         }
     }
 
@@ -225,8 +234,8 @@ public class VentanaPartido extends JFrame {
             estadoGanador = "<br><font color='orange'><b>(EMPATE)</b></font>";
         }
 
-        return "<html><center><h2><b>" + partido.getEquipoA().getNombre() + "</b>: " + partido.getPuntosA() + 
-            " &nbsp;&nbsp; VS &nbsp;&nbsp; <b>" + partido.getEquipoB().getNombre() + "</b>: " + partido.getPuntosB() + 
+        return "<html><center><h2><b>" + partido.getEquipoA().getNombre() + "</b>: " + partido.getPuntosA() +
+            " &nbsp;&nbsp; VS &nbsp;&nbsp; <b>" + partido.getEquipoB().getNombre() + "</b>: " + partido.getPuntosB() +
             "</h2>" + estadoGanador + "</center></html>";
     }
 }
