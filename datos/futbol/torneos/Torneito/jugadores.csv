@@ -1,0 +1,45 @@
+equipo,id,nombre,posicion,camiseta,titular
+Ing. Sistemas,SIS-01,Portero SIS 1,Portero,1,true
+Ing. Sistemas,SIS-02,Defensa SIS 2,Defensa,2,true
+Ing. Sistemas,SIS-03,Defensa SIS 3,Defensa,3,true
+Ing. Sistemas,SIS-04,Defensa SIS 4,Defensa,4,true
+Ing. Sistemas,SIS-05,Defensa SIS 5,Defensa,5,true
+Ing. Sistemas,SIS-06,Mediocampista SIS 6,Mediocampista,6,true
+Ing. Sistemas,SIS-07,Mediocampista SIS 7,Mediocampista,7,true
+Ing. Sistemas,SIS-08,Mediocampista SIS 8,Mediocampista,8,true
+Ing. Sistemas,SIS-09,Delantero SIS 9,Delantero,9,true
+Ing. Sistemas,SIS-10,Delantero SIS 10,Delantero,10,true
+Ing. Sistemas,SIS-11,Delantero SIS 11,Delantero,11,true
+Ing. Mecánica,MEC-01,Portero MEC 1,Portero,1,true
+Ing. Mecánica,MEC-02,Defensa MEC 2,Defensa,2,true
+Ing. Mecánica,MEC-03,Defensa MEC 3,Defensa,3,true
+Ing. Mecánica,MEC-04,Defensa MEC 4,Defensa,4,true
+Ing. Mecánica,MEC-05,Defensa MEC 5,Defensa,5,true
+Ing. Mecánica,MEC-06,Mediocampista MEC 6,Mediocampista,6,true
+Ing. Mecánica,MEC-07,Mediocampista MEC 7,Mediocampista,7,true
+Ing. Mecánica,MEC-08,Mediocampista MEC 8,Mediocampista,8,true
+Ing. Mecánica,MEC-09,Delantero MEC 9,Delantero,9,true
+Ing. Mecánica,MEC-10,Delantero MEC 10,Delantero,10,true
+Ing. Mecánica,MEC-11,Delantero MEC 11,Delantero,11,true
+Derecho,DER-01,Portero DER 1,Portero,1,true
+Derecho,DER-02,Defensa DER 2,Defensa,2,true
+Derecho,DER-03,Defensa DER 3,Defensa,3,true
+Derecho,DER-04,Defensa DER 4,Defensa,4,true
+Derecho,DER-05,Defensa DER 5,Defensa,5,true
+Derecho,DER-06,Mediocampista DER 6,Mediocampista,6,true
+Derecho,DER-07,Mediocampista DER 7,Mediocampista,7,true
+Derecho,DER-08,Mediocampista DER 8,Mediocampista,8,true
+Derecho,DER-09,Delantero DER 9,Delantero,9,true
+Derecho,DER-10,Delantero DER 10,Delantero,10,true
+Derecho,DER-11,Delantero DER 11,Delantero,11,true
+Medicina,MED-01,Portero MED 1,Portero,1,true
+Medicina,MED-02,Defensa MED 2,Defensa,2,true
+Medicina,MED-03,Defensa MED 3,Defensa,3,true
+Medicina,MED-04,Defensa MED 4,Defensa,4,true
+Medicina,MED-05,Defensa MED 5,Defensa,5,true
+Medicina,MED-06,Mediocampista MED 6,Mediocampista,6,true
+Medicina,MED-07,Mediocampista MED 7,Mediocampista,7,true
+Medicina,MED-08,Mediocampista MED 8,Mediocampista,8,true
+Medicina,MED-09,Delantero MED 9,Delantero,9,true
+Medicina,MED-10,Delantero MED 10,Delantero,10,true
+Medicina,MED-11,Delantero MED 11,Delantero,11,true

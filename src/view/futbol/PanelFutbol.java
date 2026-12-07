@@ -4,9 +4,11 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -23,6 +25,8 @@ public class PanelFutbol extends JPanel {
 
     private final FutbolController controller;
     private final JLabel lblTorneo = new JLabel();
+    private final JButton btnGuardarComo = new JButton("Guardar como…");
+    private final JButton btnAbrir = new JButton("Abrir…");
     private final JButton btnNuevo = new JButton("Nuevo torneo");
     private final JButton btnEjemplo = new JButton("Cargar datos de ejemplo");
     private final PanelEquipos panelEquipos;
@@ -62,10 +66,14 @@ public class PanelFutbol extends JPanel {
     private JPanel crearBarraSuperior() {
         lblTorneo.setFont(lblTorneo.getFont().deriveFont(Font.BOLD, 18f));
 
+        btnGuardarComo.addActionListener(e -> guardarComo());
+        btnAbrir.addActionListener(e -> abrirGuardado());
         btnNuevo.addActionListener(e -> nuevoTorneo());
         btnEjemplo.addActionListener(e -> cargarEjemplo());
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        botones.add(btnGuardarComo);
+        botones.add(btnAbrir);
         botones.add(btnEjemplo);
         botones.add(btnNuevo);
 
@@ -78,7 +86,8 @@ public class PanelFutbol extends JPanel {
 
     private void nuevoTorneo() {
         String nombre = JOptionPane.showInputDialog(this,
-                "Nombre del nuevo torneo (se perderán los datos actuales):",
+                "Nombre del nuevo torneo (se perderán los datos actuales\n"
+                + "si no los guardaste antes con «Guardar como…»):",
                 "Nuevo torneo", JOptionPane.QUESTION_MESSAGE);
         if (nombre == null) {
             return; // cancelado
@@ -98,6 +107,53 @@ public class PanelFutbol extends JPanel {
             UiUtil.aviso(this, ex);
         }
         refrescarTodo();
+    }
+
+    private void guardarComo() {
+        String nombre = (String) JOptionPane.showInputDialog(this,
+                "Nombre con el que se guardará este torneo:", "Guardar como",
+                JOptionPane.QUESTION_MESSAGE, null, null, controller.getNombreTorneo());
+        if (nombre == null) {
+            return; // cancelado
+        }
+        try {
+            if (controller.existeGuardado(nombre)) {
+                int op = JOptionPane.showConfirmDialog(this,
+                        "Ya existe un torneo guardado con ese nombre.\n¿Quieres sobrescribirlo?",
+                        "Sobrescribir", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                if (op != JOptionPane.YES_OPTION) {
+                    return;
+                }
+            }
+            controller.guardarComo(nombre);
+            JOptionPane.showMessageDialog(this, "Torneo guardado como \"" + nombre.trim() + "\".",
+                    "Guardar como", JOptionPane.INFORMATION_MESSAGE);
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            UiUtil.aviso(this, ex);
+        }
+    }
+
+    private void abrirGuardado() {
+        try {
+            List<String> guardados = controller.listarGuardados();
+            if (guardados.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Todavía no hay torneos guardados.\n"
+                        + "Usa «Guardar como…» para crear el primero.",
+                        "Abrir torneo", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+            JComboBox<String> combo = new JComboBox<>(guardados.toArray(new String[0]));
+            int op = JOptionPane.showConfirmDialog(this, combo,
+                    "Elige el torneo a abrir (el torneo actual se reemplaza)",
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+            if (op != JOptionPane.OK_OPTION) {
+                return;
+            }
+            controller.abrirGuardado((String) combo.getSelectedItem());
+            refrescarTodo();
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            UiUtil.aviso(this, ex);
+        }
     }
 
     /** Recarga todas las pestañas desde el controlador. */
