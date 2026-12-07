@@ -28,7 +28,7 @@ public class DialogoTorneos extends JDialog {
     private final DefaultTableModel modelo = Estilo.modelo("ID", "Nombre", "Deporte", "Fecha", "Fase");
     private final JTable tabla = Estilo.tabla(modelo, null, 1);
     private final JLabel lblAviso = new JLabel(" ");
-    private final JButton btnAbrir = Estilo.boton("Abrir", Estilo.VERDE);
+    private final JButton btnAbrir = Estilo.boton("Abrir", Estilo.AZUL_UNSA);
     private final JButton btnEliminar = Estilo.boton("Eliminar", Estilo.ROJO);
     private final List<ResumenTorneo> resultados = new ArrayList<>();
 

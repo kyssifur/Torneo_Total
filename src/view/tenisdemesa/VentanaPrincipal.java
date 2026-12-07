@@ -75,14 +75,14 @@ public class VentanaPrincipal extends JFrame {
 
     private JPanel crearCabecera() {
         JPanel cab = new JPanel(new BorderLayout(12, 0));
-        cab.setBackground(Estilo.AZUL);
+        cab.setBackground(Estilo.GRANATE);
         cab.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
 
         JLabel titulo = new JLabel("Organizador de Torneos de Tenis de Mesa");
         titulo.setFont(Estilo.TITULO);
         titulo.setForeground(Color.WHITE);
         lblTorneo.setFont(Estilo.NORMAL);
-        lblTorneo.setForeground(new Color(0xC9D6E6));
+        lblTorneo.setForeground(Estilo.TEXTO_CLARO);
 
         JPanel textos = new JPanel();
         textos.setOpaque(false);
@@ -94,9 +94,9 @@ public class VentanaPrincipal extends JFrame {
 
         JButton btnInicio = Estilo.boton("Inicio", Estilo.GRIS);
         btnInicio.addActionListener(e -> volverAlInicio());
-        JButton btnNuevo = Estilo.boton("Nuevo torneo", Estilo.NARANJA);
+        JButton btnNuevo = Estilo.boton("Nuevo torneo", Estilo.GRANATE_HOVER);
         btnNuevo.addActionListener(e -> nuevoTorneo());
-        JButton btnAbrir = Estilo.boton("Abrir / Buscar", Estilo.AZUL_CLARO);
+        JButton btnAbrir = Estilo.boton("Abrir / Buscar", Estilo.AZUL_UNSA);
         btnAbrir.addActionListener(e -> abrirTorneo());
         JButton btnGuardar = Estilo.boton("Guardar", Estilo.VERDE);
         btnGuardar.addActionListener(e -> guardarTorneo());

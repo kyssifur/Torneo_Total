@@ -15,12 +15,12 @@ public class PanelLlaves extends JPanel {
     private final LlavesDibujo dibujo = new LlavesDibujo();
     private final JLabel lblEstado = new JLabel(" ");
     private final JPanel barraEstado = Estilo.tarjeta(new BorderLayout(12, 0));
-    private final JButton btnSorteo = Estilo.boton("Realizar sorteo", Estilo.NARANJA);
+    private final JButton btnSorteo = Estilo.boton("Realizar sorteo", Estilo.GRANATE);
 
     private final DefaultListModel<PartidoTT> modeloPendientes = new DefaultListModel<>();
     private final JList<PartidoTT> listaPendientes = new JList<>(modeloPendientes);
     private final JLabel lblPendientes = Estilo.subtitulo("Partidos pendientes");
-    private final JButton btnRegistrar = Estilo.boton("Registrar resultado", Estilo.VERDE);
+    private final JButton btnRegistrar = Estilo.boton("Registrar resultado", Estilo.GRANATE);
 
     public PanelLlaves(VentanaPrincipal app) {
         this.app = app;

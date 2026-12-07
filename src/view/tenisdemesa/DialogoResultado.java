@@ -115,7 +115,7 @@ public class DialogoResultado extends JDialog {
         etiquetaSets.setFont(Estilo.NEGRITA);
         for (JLabel l : new JLabel[]{lblSetsA, lblSetsB}) {
             l.setFont(new Font("SansSerif", Font.BOLD, 26));
-            l.setForeground(Estilo.AZUL);
+            l.setForeground(Estilo.GRANATE);
         }
         c.gridy = FILAS + 2;
         c.gridx = 0; t.add(etiquetaSets, c);
@@ -128,7 +128,7 @@ public class DialogoResultado extends JDialog {
         JLabel l = new JLabel("<html><div style='text-align:center'>" + Estilo.esc(j.getNombre()) + "</div></html>",
             SwingConstants.CENTER);
         l.setFont(Estilo.SUBTITULO);
-        l.setForeground(Estilo.AZUL);
+        l.setForeground(Estilo.GRANATE);
         l.setPreferredSize(new Dimension(130, 36));
         return l;
     }

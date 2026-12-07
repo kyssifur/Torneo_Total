@@ -36,7 +36,7 @@ public class PantallaInicio extends JFrame {
 
         JLabel titulo = new JLabel("Torneo de Tenis de Mesa", SwingConstants.CENTER);
         titulo.setFont(Estilo.TITULO.deriveFont(28f));
-        titulo.setForeground(Estilo.AZUL);
+        titulo.setForeground(Estilo.GRANATE);
         JLabel subtitulo = new JLabel("Organiza grupos, llaves y marcadores", SwingConstants.CENTER);
         subtitulo.setFont(Estilo.NORMAL);
         subtitulo.setForeground(Estilo.GRIS);
@@ -46,8 +46,8 @@ public class PantallaInicio extends JFrame {
         cabecera.add(subtitulo, BorderLayout.SOUTH);
         tarjeta.add(cabecera, BorderLayout.NORTH);
 
-        JButton btnCrear = Estilo.boton("Crear torneo", Estilo.NARANJA);
-        JButton btnAbrir = Estilo.boton("Abrir torneo", Estilo.AZUL_CLARO);
+        JButton btnCrear = Estilo.boton("Crear torneo", Estilo.GRANATE);
+        JButton btnAbrir = Estilo.boton("Abrir torneo", Estilo.AZUL_UNSA);
         JButton btnSalir = Estilo.boton("Salir", Estilo.GRIS);
         for (JButton b : new JButton[]{btnCrear, btnAbrir, btnSalir}) {
             b.setFont(Estilo.SUBTITULO);
